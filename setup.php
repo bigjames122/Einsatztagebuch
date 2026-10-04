@@ -399,7 +399,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$istAbschluss) {
             }
         }
 
-        // --- Fahrzeug-Eigenschaften (erweiterbar) anlegen, falls noch nicht vorhanden ---
+        // --- Fahrzeug-Eigenschaften (erweiterbar) ---------------------------------
+        // Standard-Eigenschaften nur bei leerer Tabelle (Neuinstallation) anlegen.
+        // Bei bestehenden Installationen pflegt der Admin die Liste selbst - sonst
+        // entstehen Doppelungen, wenn eine Eigenschaft dort anders heißt
+        // (z. B. "Schaummittel" statt "Schaum") oder bewusst gelöscht wurde.
         $fahrzeugEigenschaftenSeed = [
             ['ATS', 'zahl', 'Träger', 1],
             ['Starke Pumpe', 'ja_nein', null, 2],
@@ -408,12 +412,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$istAbschluss) {
             ['Wasser', 'zahl', 'L', 5],
             ['Schaum', 'zahl', 'L', 6],
         ];
+        $eigenschaftenVorhanden = false;
+        try {
+            $eigenschaftenVorhanden = (int) $pdo->query("SELECT COUNT(*) FROM fahrzeug_eigenschaft_definition")->fetchColumn() > 0;
+        } catch (PDOException $e) {
+            $schemaFehler[] = 'Fahrzeug-Eigenschaften prüfen: ' . $e->getMessage();
+        }
         foreach ($fahrzeugEigenschaftenSeed as [$name, $typ, $einheit, $reihenfolge]) {
             try {
-                $pdo->prepare(
-                    "INSERT IGNORE INTO fahrzeug_eigenschaft_definition (name, typ, einheit, reihenfolge) VALUES (?, ?, ?, ?)"
-                )->execute([$name, $typ, $einheit, $reihenfolge]);
-                // Bestehende Eigenschaften ohne Einheit nachträglich ergänzen
+                if (!$eigenschaftenVorhanden) {
+                    $pdo->prepare(
+                        "INSERT IGNORE INTO fahrzeug_eigenschaft_definition (name, typ, einheit, reihenfolge) VALUES (?, ?, ?, ?)"
+                    )->execute([$name, $typ, $einheit, $reihenfolge]);
+                }
+                // Bestehende Eigenschaften gleichen Namens ohne Einheit nachträglich ergänzen
                 if ($einheit !== null) {
                     $pdo->prepare(
                         "UPDATE fahrzeug_eigenschaft_definition SET einheit = ?
