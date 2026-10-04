@@ -40,3 +40,12 @@ Details: [docs/Dokumentation.md](docs/Dokumentation.md)
 
 - `config.php` enthält im Repository nur Platzhalter (`HIER_...`). Echte Zugangsdaten niemals committen.
 - Das Anmeldeprotokoll speichert IP-Adresse und Browserkennung jeder Anmeldung (Datenschutz beachten).
+
+## Lizenz
+
+Copyright (c) 2026 Roland Zenz
+
+Lizenziert unter der EUPL-1.2 – siehe [LICENSE](LICENSE).
+Die EUPL ist in allen Amtssprachen der EU gleichermaßen gültig; die deutsche Fassung ist auf der [Website der EU-Kommission](https://interoperable-europe.ec.europa.eu/collection/eupl/eupl-text-eupl-12) verfügbar.
+
+Wer das Einsatztagebuch verändert und weitergibt oder als Webanwendung für andere betreibt, muss den geänderten Quellcode ebenfalls unter der EUPL zur Verfügung stellen.
