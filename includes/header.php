@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Einsatztagebuch</title>
-    <link rel="stylesheet" href="assets/style.css">
+    <?php /* ?v=… sorgt dafür, dass Browser nach einem Update die neue CSS laden statt der zwischengespeicherten */ ?>
+    <link rel="stylesheet" href="assets/style.css?v=<?= @filemtime(__DIR__ . '/../assets/style.css') ?: '1' ?>">
 </head>
 <body>
 <div class="topbar">
