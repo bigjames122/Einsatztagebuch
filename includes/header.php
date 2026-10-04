@@ -99,5 +99,9 @@
                  ob das jemand sehen soll. Seite selbst bleibt admin-only unter
                  anmeldeprotokoll.php erreichbar, nur der Link fehlt hier. */ ?>
         <?php endif; ?>
+        <div class="sidebar-impressum">
+            published by Roland Zenz under
+            <a href="https://interoperable-europe.ec.europa.eu/collection/eupl/eupl-text-eupl-12" target="_blank" rel="noopener">EUPL-1.2</a>
+        </div>
     </div>
     <div class="content">
