@@ -67,7 +67,7 @@ einsatz ──< einsatz_zuweisung >── benutzer        (aktuell deaktiviert, 
 
 **`einsatz_fahrzeug`** / **`einsatz_person`**: Zuweisungstabellen mit Zeiterfassung (`angerueckt_am`/`abgerueckt_am`, Statuswerte intern weiterhin `angerueckt`/`abgerueckt` – die Anzeige nennt sich "eingetroffen"/"eingerückt"). Mannschaftsstand und Ausstattung werden **pro Zuweisung** neu erfasst, nicht fix am Fahrzeugtyp gespeichert, weil sich Besatzung und Beladung von Einsatz zu Einsatz unterscheiden.
 
-**`fahrzeug_eigenschaft_definition`** / **`*_wert`**: Frei erweiterbares Eigenschaften-System (Entity-Attribute-Value). Neue Ausstattungsmerkmale (z. B. "Schaummittel") lassen sich ohne Schemaänderung ergänzen, mit Typ "Zahl" oder "Ja/Nein" und eigener Sortierreihenfolge.
+**`fahrzeug_eigenschaft_definition`** / **`*_wert`**: Frei erweiterbares Eigenschaften-System (Entity-Attribute-Value). Neue Ausstattungsmerkmale (z. B. "Schaummittel") lassen sich ohne Schemaänderung ergänzen, mit Typ "Zahl" oder "Ja/Nein" und eigener Sortierreihenfolge. Zahl-Eigenschaften haben optional eine Einheit (`einheit`, z. B. "L" für Wasser/Schaum, "Träger" für ATS), die bei Eingabe, Liste und Summenzeile angezeigt wird. In der Summenzeile werden bei Zahl-Eigenschaften die Werte addiert, bei Ja/Nein-Eigenschaften die Einheiten gezählt.
 
 ## 5. Zugriffsrechte
 
@@ -107,7 +107,7 @@ Aufgaben entstehen entweder direkt beim Anlegen eines Tagebucheintrags oder nach
 Ausklappbares Menü mit drei Teilen:
 - **Fahrzeuge & Einheiten** – Einheit einem Einsatz zuweisen (bestehende wählen oder neu anlegen), Mannschaftsstand/Ausstattung erfassen, Liste der zugewiesenen Einheiten mit Summenzeile, "einrücken"/"verschieben" (Verschieben hängt dieselbe Zuweisung nur auf einen anderen Einsatz um), Button "ETB eintragen" für einen Mannschaftsstand-Snapshot im Tagebuch
 - **Einheiten verwalten** – Stammdaten (Kürzel) anlegen/(de)aktivieren – Ansicht für alle, Bearbeiten admin-only
-- **Eigenschaften definieren** – erweiterbare Ausstattungsmerkmale anlegen, umbenennen, sortieren, löschen (admin-only)
+- **Eigenschaften definieren** – erweiterbare Ausstattungsmerkmale anlegen, umbenennen, Einheit festlegen, sortieren, löschen (admin-only)
 - **Bereitstellungsräume** (eigener Menüpunkt) – dauerhafte, einsatzunabhängige Vorhalteorte für Fahrzeuge; Verwaltung inkl. Löschen (admin-only, macht gebuchte Einheiten automatisch wieder frei) für alle sichtbar
 
 Eine Einheit kann immer nur an *einem* Ort (Einsatz oder Bereitstellungsraum) gleichzeitig "eingetroffen" sein.

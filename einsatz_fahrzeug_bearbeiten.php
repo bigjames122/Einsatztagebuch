@@ -35,7 +35,7 @@ if (!$hatZugriff) {
     exit;
 }
 
-$eigenschaftenListe = $pdo->query("SELECT id, name, typ FROM fahrzeug_eigenschaft_definition ORDER BY reihenfolge, name")->fetchAll();
+$eigenschaftenListe = $pdo->query("SELECT * FROM fahrzeug_eigenschaft_definition ORDER BY reihenfolge, name")->fetchAll();
 
 $erfolg = '';
 
@@ -107,7 +107,7 @@ require __DIR__ . '/includes/header.php';
                                 <?= htmlspecialchars($eig['name']) ?>
                             </label>
                         <?php else: ?>
-                            <label class="sub"><?= htmlspecialchars($eig['name']) ?></label>
+                            <label class="sub"><?= htmlspecialchars($eig['name']) ?><?= !empty($eig['einheit']) ? ' (' . htmlspecialchars($eig['einheit']) . ')' : '' ?></label>
                             <input type="number" name="eig_<?= $eig['id'] ?>" min="0"
                                    value="<?= htmlspecialchars($wert ?? '') ?>"
                                    style="width:100%; padding:8px; border:1px solid #ccc; border-radius:4px;">

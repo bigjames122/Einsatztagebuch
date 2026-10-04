@@ -79,7 +79,7 @@ $einsaetzeFuerZiel = $pdo->query(
 $zieleListe = array_merge($einsaetzeFuerZiel, $raeumeListe);
 
 $zuweisungenJeRaum = [];
-$eigenschaftenListe = $pdo->query("SELECT id, name, typ FROM fahrzeug_eigenschaft_definition ORDER BY reihenfolge, name")->fetchAll();
+$eigenschaftenListe = $pdo->query("SELECT * FROM fahrzeug_eigenschaft_definition ORDER BY reihenfolge, name")->fetchAll();
 $werteJeZuweisung = [];
 
 if (!empty($raeumeListe)) {
@@ -200,7 +200,8 @@ function formatZeitBr($ts) {
                             if ($eig['typ'] === 'ja_nein') {
                                 if ($wert === '1') { $teile[] = htmlspecialchars($eig['name']); }
                             } else {
-                                $teile[] = htmlspecialchars($eig['name']) . ': ' . htmlspecialchars($wert);
+                                $teile[] = htmlspecialchars($eig['name']) . ': ' . htmlspecialchars($wert)
+                                    . (!empty($eig['einheit']) ? ' ' . htmlspecialchars($eig['einheit']) : '');
                             }
                         }
                         echo $teile ? implode(', ', $teile) : '–';

@@ -241,8 +241,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$istAbschluss) {
                 id INT AUTO_INCREMENT PRIMARY KEY,
                 name VARCHAR(50) NOT NULL UNIQUE,
                 typ VARCHAR(20) NOT NULL,
+                einheit VARCHAR(20) NULL,
                 reihenfolge INT NOT NULL DEFAULT 0
             )",
+            // Migration: Maßeinheit für Zahl-Eigenschaften (z. B. "L", "Träger")
+            "ALTER TABLE fahrzeug_eigenschaft_definition ADD COLUMN einheit VARCHAR(20) NULL",
             "CREATE TABLE IF NOT EXISTS einsatz_fahrzeug (
                 id INT AUTO_INCREMENT PRIMARY KEY,
                 einsatz_id INT NULL,
@@ -398,16 +401,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$istAbschluss) {
 
         // --- Fahrzeug-Eigenschaften (erweiterbar) anlegen, falls noch nicht vorhanden ---
         $fahrzeugEigenschaftenSeed = [
-            ['ATS', 'zahl', 1],
-            ['Starke Pumpe', 'ja_nein', 2],
-            ['Wasserwerfer', 'ja_nein', 3],
-            ['hydr. Rettungssatz', 'ja_nein', 4],
+            ['ATS', 'zahl', 'Träger', 1],
+            ['Starke Pumpe', 'ja_nein', null, 2],
+            ['Wasserwerfer', 'ja_nein', null, 3],
+            ['hydr. Rettungssatz', 'ja_nein', null, 4],
+            ['Wasser', 'zahl', 'L', 5],
+            ['Schaum', 'zahl', 'L', 6],
         ];
-        foreach ($fahrzeugEigenschaftenSeed as [$name, $typ, $reihenfolge]) {
+        foreach ($fahrzeugEigenschaftenSeed as [$name, $typ, $einheit, $reihenfolge]) {
             try {
                 $pdo->prepare(
-                    "INSERT IGNORE INTO fahrzeug_eigenschaft_definition (name, typ, reihenfolge) VALUES (?, ?, ?)"
-                )->execute([$name, $typ, $reihenfolge]);
+                    "INSERT IGNORE INTO fahrzeug_eigenschaft_definition (name, typ, einheit, reihenfolge) VALUES (?, ?, ?, ?)"
+                )->execute([$name, $typ, $einheit, $reihenfolge]);
+                // Bestehende Eigenschaften ohne Einheit nachträglich ergänzen
+                if ($einheit !== null) {
+                    $pdo->prepare(
+                        "UPDATE fahrzeug_eigenschaft_definition SET einheit = ?
+                         WHERE name = ? AND typ = 'zahl' AND (einheit IS NULL OR einheit = '')"
+                    )->execute([$einheit, $name]);
+                }
             } catch (PDOException $e) {
                 $schemaFehler[] = "Fahrzeug-Eigenschaft {$name}: " . $e->getMessage();
             }

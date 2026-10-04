@@ -273,7 +273,8 @@ $anzahlInBereitstellung = (int) $pdo->query(
      JOIN einsatz e ON e.id = ef.einsatz_id
      WHERE e.ist_bereitstellungsraum = 1 AND ef.status = 'angerueckt'"
 )->fetchColumn();
-$eigenschaftenListe = $pdo->query("SELECT id, name, typ FROM fahrzeug_eigenschaft_definition ORDER BY reihenfolge, name")->fetchAll();
+// SELECT *, damit die Seite auch vor dem Setup-Lauf (ohne Spalte "einheit") funktioniert
+$eigenschaftenListe = $pdo->query("SELECT * FROM fahrzeug_eigenschaft_definition ORDER BY reihenfolge, name")->fetchAll();
 
 // Zugriff auf den aktuell gewählten Einsatz (oder Bereitstellungsraum) prüfen
 $einsatz = null;
@@ -467,7 +468,7 @@ function formatZeitFz($ts) {
                                     <?= htmlspecialchars($eig['name']) ?>
                                 </label>
                             <?php else: ?>
-                                <label class="sub"><?= htmlspecialchars($eig['name']) ?></label><br>
+                                <label class="sub"><?= htmlspecialchars($eig['name']) ?><?= !empty($eig['einheit']) ? ' (' . htmlspecialchars($eig['einheit']) . ')' : '' ?></label><br>
                                 <input type="number" name="eig_<?= $eig['id'] ?>" min="0" style="width:100px; padding:8px; border:1px solid #ccc; border-radius:4px;">
                             <?php endif; ?>
                         </div>
@@ -493,7 +494,7 @@ function formatZeitFz($ts) {
                 <?php if ($eig['typ'] === 'ja_nein' && !empty($summeEigenschaftJaNein[$eig['id']])): ?>
                     <div><strong><?= $summeEigenschaftJaNein[$eig['id']] ?></strong> <span class="sub"><?= htmlspecialchars($eig['name']) ?></span></div>
                 <?php elseif ($eig['typ'] === 'zahl' && !empty($summeEigenschaftZahl[$eig['id']])): ?>
-                    <div><strong><?= $summeEigenschaftZahl[$eig['id']] ?></strong> <span class="sub"><?= htmlspecialchars($eig['name']) ?> gesamt</span></div>
+                    <div><strong><?= number_format($summeEigenschaftZahl[$eig['id']], 0, ',', '.') ?><?= !empty($eig['einheit']) ? ' ' . htmlspecialchars($eig['einheit']) : '' ?></strong> <span class="sub"><?= htmlspecialchars($eig['name']) ?> gesamt</span></div>
                 <?php endif; ?>
             <?php endforeach; ?>
             <?php if (empty($einsatz['ist_bereitstellungsraum'])): ?>
@@ -544,7 +545,8 @@ function formatZeitFz($ts) {
                             if ($eig['typ'] === 'ja_nein') {
                                 if ($wert === '1') { $teile[] = htmlspecialchars($eig['name']); }
                             } else {
-                                $teile[] = htmlspecialchars($eig['name']) . ': ' . htmlspecialchars($wert);
+                                $teile[] = htmlspecialchars($eig['name']) . ': ' . htmlspecialchars($wert)
+                                    . (!empty($eig['einheit']) ? ' ' . htmlspecialchars($eig['einheit']) : '');
                             }
                         }
                         echo $teile ? implode(', ', $teile) : '–';

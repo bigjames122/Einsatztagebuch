@@ -6,12 +6,16 @@ $pdo = getDB();
 $fehler = '';
 $erfolg = '';
 
+// Spalte "einheit" gibt es erst nach erneutem Aufruf von setup.php
+$hatEinheitSpalte = (bool) $pdo->query("SHOW COLUMNS FROM fahrzeug_eigenschaft_definition LIKE 'einheit'")->fetch();
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isAdmin()) {
     $aktion = $_POST['aktion'] ?? '';
 
     if ($aktion === 'anlegen') {
         $name = trim($_POST['eigenschaft_name'] ?? '');
         $typ = $_POST['eigenschaft_typ'] ?? '';
+        $einheit = $typ === 'zahl' ? mb_substr(trim($_POST['eigenschaft_einheit'] ?? ''), 0, 20) : '';
         if ($name === '' || !in_array($typ, ['zahl', 'ja_nein'], true)) {
             $fehler = 'Bitte einen Namen und einen gültigen Typ angeben.';
         } else {
@@ -22,8 +26,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isAdmin()) {
             } else {
                 $stmtMax = $pdo->query("SELECT COALESCE(MAX(reihenfolge), 0) AS m FROM fahrzeug_eigenschaft_definition");
                 $naechsteReihenfolge = (int) $stmtMax->fetch()['m'] + 1;
-                $pdo->prepare("INSERT INTO fahrzeug_eigenschaft_definition (name, typ, reihenfolge) VALUES (?, ?, ?)")
-                    ->execute([$name, $typ, $naechsteReihenfolge]);
+                if ($hatEinheitSpalte) {
+                    $pdo->prepare("INSERT INTO fahrzeug_eigenschaft_definition (name, typ, einheit, reihenfolge) VALUES (?, ?, ?, ?)")
+                        ->execute([$name, $typ, $einheit !== '' ? $einheit : null, $naechsteReihenfolge]);
+                } else {
+                    $pdo->prepare("INSERT INTO fahrzeug_eigenschaft_definition (name, typ, reihenfolge) VALUES (?, ?, ?)")
+                        ->execute([$name, $typ, $naechsteReihenfolge]);
+                }
                 $erfolg = "Eigenschaft „{$name}“ wurde angelegt.";
             }
         }
@@ -32,6 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isAdmin()) {
     if ($aktion === 'umbenennen') {
         $id = (int) ($_POST['id'] ?? 0);
         $neuerName = trim($_POST['neuer_name'] ?? '');
+        $neueEinheit = mb_substr(trim($_POST['neue_einheit'] ?? ''), 0, 20);
         if ($neuerName === '') {
             $fehler = 'Bitte einen Namen angeben.';
         } else {
@@ -42,7 +52,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isAdmin()) {
             } else {
                 $pdo->prepare("UPDATE fahrzeug_eigenschaft_definition SET name = ? WHERE id = ?")
                     ->execute([$neuerName, $id]);
-                $erfolg = 'Umbenannt.';
+                // Einheit nur bei Zahl-Eigenschaften
+                if ($hatEinheitSpalte) {
+                    $pdo->prepare("UPDATE fahrzeug_eigenschaft_definition SET einheit = ? WHERE id = ? AND typ = 'zahl'")
+                        ->execute([$neueEinheit !== '' ? $neueEinheit : null, $id]);
+                }
+                $erfolg = 'Gespeichert.';
             }
         }
     }
@@ -88,7 +103,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isAdmin()) {
     }
 }
 
-$eigenschaftenListe = $pdo->query("SELECT id, name, typ, reihenfolge FROM fahrzeug_eigenschaft_definition ORDER BY reihenfolge, name")->fetchAll();
+$eigenschaftenListe = $pdo->query("SELECT * FROM fahrzeug_eigenschaft_definition ORDER BY reihenfolge, name")->fetchAll();
 
 require __DIR__ . '/includes/header.php';
 ?>
@@ -116,6 +131,10 @@ require __DIR__ . '/includes/header.php';
             <option value="zahl">Zahl</option>
             <option value="ja_nein">Ja / Nein</option>
         </select>
+        <?php if ($hatEinheitSpalte): ?>
+        <input type="text" name="eigenschaft_einheit" maxlength="20" placeholder="Einheit, nur bei Zahl (z. B. L, Träger)"
+               style="width:100%; padding:10px; margin-bottom:12px; border:1px solid #ccc; border-radius:4px;">
+        <?php endif; ?>
         <button type="submit" style="width:100%; padding:10px; background:#b6242a; color:#fff; border:none; border-radius:4px; cursor:pointer;">
             Anlegen
         </button>
@@ -160,6 +179,11 @@ require __DIR__ . '/includes/header.php';
                         <input type="hidden" name="id" value="<?= $eig['id'] ?>">
                         <input type="text" name="neuer_name" value="<?= htmlspecialchars($eig['name']) ?>"
                                style="padding:6px 8px; border:1px solid #ccc; border-radius:4px; font-size:13px; width:180px;">
+                        <?php if ($hatEinheitSpalte && $eig['typ'] === 'zahl'): ?>
+                            <input type="text" name="neue_einheit" maxlength="20" placeholder="Einheit"
+                                   value="<?= htmlspecialchars($eig['einheit'] ?? '') ?>"
+                                   style="padding:6px 8px; border:1px solid #ccc; border-radius:4px; font-size:13px; width:70px;">
+                        <?php endif; ?>
                         <button type="submit" style="padding:6px 10px; background:#444; color:#fff; border:none; border-radius:4px; cursor:pointer; font-size:12px;">
                             speichern
                         </button>
@@ -168,7 +192,7 @@ require __DIR__ . '/includes/header.php';
                 <?php else: ?>
                 <td style="padding:8px;"><?= htmlspecialchars($eig['name']) ?></td>
                 <?php endif; ?>
-                <td style="padding:8px;"><?= $eig['typ'] === 'ja_nein' ? 'Ja / Nein' : 'Zahl' ?></td>
+                <td style="padding:8px;"><?= $eig['typ'] === 'ja_nein' ? 'Ja / Nein' : 'Zahl' . (!empty($eig['einheit']) ? ' (' . htmlspecialchars($eig['einheit']) . ')' : '') ?></td>
                 <?php if (isAdmin()): ?>
                 <td style="padding:8px;">
                     <form method="post" onsubmit="return confirm('Eigenschaft „<?= htmlspecialchars(addslashes($eig['name'])) ?>“ wirklich löschen? Alle dazu bei Fahrzeugen erfassten Werte gehen dabei verloren.');">
