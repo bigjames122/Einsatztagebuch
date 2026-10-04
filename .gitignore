@@ -1,0 +1,14 @@
+# Archive und Sicherungen
+*.zip
+*.bak
+_archiv/
+
+# Lokale Konfigurationen (config.php selbst bleibt mit Platzhaltern im Repo)
+config.local.php
+
+# Betriebssystem / Editor
+Thumbs.db
+Desktop.ini
+.DS_Store
+.vscode/
+.idea/

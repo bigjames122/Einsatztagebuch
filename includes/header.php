@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Einsatztagebuch</title>
+    <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="topbar">
+    <div class="brand">
+        <button class="hamburger" id="hamburgerBtn" aria-label="Menü öffnen">
+            <span></span><span></span><span></span>
+        </button>
+        <a href="dashboard.php" style="color:inherit; text-decoration:none;">
+            Einsatztagebuch<?php if (defined('ORG_NAME') && ORG_NAME !== ''): ?> – <?= htmlspecialchars(ORG_NAME) ?><?php endif; ?>
+        </a>
+    </div>
+    <div class="user-info">
+        <?php
+        $hilfeAnker = [
+            'dashboard.php' => 'dashboard',
+            'tagebuch.php' => 'tagebuch',
+            'tagebucheintraege.php' => 'tagebuch',
+            'eintrag_bearbeiten.php' => 'tagebuch',
+            'aufgaben.php' => 'aufgaben',
+            'aufgabe_bearbeiten.php' => 'aufgaben',
+            'aufgabe_aus_eintrag.php' => 'aufgaben',
+            'einsaetze.php' => 'einsaetze',
+            'einsatz_bearbeiten.php' => 'einsaetze',
+            'fahrzeuge.php' => 'fahrzeuge',
+            'fahrzeuge_verwalten.php' => 'fahrzeuge',
+            'fahrzeug_bearbeiten.php' => 'fahrzeuge',
+            'fahrzeug_eigenschaften.php' => 'fahrzeuge',
+            'bereitstellungsraeume.php' => 'fahrzeuge',
+            'einsatz_fahrzeug_bearbeiten.php' => 'fahrzeuge',
+            'einsatz_bestand.php' => 'personal',
+            'auswertungen.php' => 'auswertungen',
+            'auswertung_export.php' => 'auswertungen',
+            'auswertung_export_pdf.php' => 'auswertungen',
+            'einsatzbericht.php' => 'bericht',
+            'benutzer.php' => 'benutzer',
+            'benutzer_bearbeiten.php' => 'benutzer',
+            'einstellungen.php' => 'einstellungen',
+        ];
+        $aktuelleSeite = basename($_SERVER['PHP_SELF']);
+        $hilfeZiel = 'hilfe.php' . (isset($hilfeAnker[$aktuelleSeite]) ? '#' . $hilfeAnker[$aktuelleSeite] : '');
+        ?>
+        <a href="<?= htmlspecialchars($hilfeZiel) ?>" style="margin-right:14px;">Hilfe</a>
+        <a href="profil.php" class="username-link"><?= htmlspecialchars($_SESSION['name'] ?? $_SESSION['benutzername'] ?? '') ?></a>
+        <?php if (!empty($_SESSION['sachgebiete'])): ?>
+            <span style="color:rgba(255,255,255,0.75); font-size:13px;">(<?= htmlspecialchars(implode(', ', $_SESSION['sachgebiete'])) ?>)</span>
+        <?php endif; ?>
+        <a href="logout.php">Logout</a>
+    </div>
+</div>
+<div class="layout">
+    <div class="sidebar" id="sidebar">
+        <div class="nav-title">Navigation</div>
+        <div class="nav-gruppe">
+            <div style="display:flex; align-items:stretch;">
+                <a href="dashboard.php" class="<?= basename($_SERVER['PHP_SELF']) === 'dashboard.php' ? 'active' : '' ?>" style="flex:1;">Dashboard</a>
+                <button type="button" id="dashboardNavToggle" aria-label="Untermenü ein-/ausklappen"
+                        style="background:none; border:none; color:inherit; cursor:pointer; padding:0 14px; font-size:12px; opacity:0.8;">
+                    ▸
+                </button>
+            </div>
+            <div id="dashboardNavUnter" style="display:none;">
+                <a href="#" onclick="window.open('infoscreen_tagebuch.php', 'infoscreenTagebuch', 'width=' + screen.width + ',height=' + screen.height); return false;" style="padding-left:32px;">🖥️ Infoscreen Tagebuch</a>
+                <a href="#" onclick="window.open('infoscreen_aufgaben.php', 'infoscreenAufgaben', 'width=' + screen.width + ',height=' + screen.height); return false;" style="padding-left:32px;">🖥️ Infoscreen Aufgaben</a>
+            </div>
+        </div>
+        <a href="tagebucheintraege.php" class="<?= basename($_SERVER['PHP_SELF']) === 'tagebucheintraege.php' ? 'active' : '' ?>">Tagebucheinträge</a>
+        <a href="aufgaben.php" class="<?= basename($_SERVER['PHP_SELF']) === 'aufgaben.php' ? 'active' : '' ?>">Aufgaben</a>
+        <?php
+        $fahrzeugeSeiten = ['fahrzeuge.php', 'fahrzeuge_verwalten.php', 'fahrzeug_bearbeiten.php', 'fahrzeug_eigenschaften.php', 'bereitstellungsraeume.php'];
+        $aufFahrzeugeSeite = in_array(basename($_SERVER['PHP_SELF']), $fahrzeugeSeiten, true);
+        ?>
+        <div class="nav-gruppe">
+            <div style="display:flex; align-items:stretch;">
+                <a href="fahrzeuge.php" class="<?= basename($_SERVER['PHP_SELF']) === 'fahrzeuge.php' ? 'active' : '' ?>" style="flex:1;">Fahrzeuge &amp; Einheiten</a>
+                <button type="button" id="fahrzeugeNavToggle" aria-label="Untermenü ein-/ausklappen"
+                        style="background:none; border:none; color:inherit; cursor:pointer; padding:0 14px; font-size:12px; opacity:0.8;">
+                    <?= $aufFahrzeugeSeite ? '▾' : '▸' ?>
+                </button>
+            </div>
+            <div id="fahrzeugeNavUnter" style="<?= $aufFahrzeugeSeite ? '' : 'display:none;' ?>">
+                <a href="fahrzeuge_verwalten.php" class="<?= basename($_SERVER['PHP_SELF']) === 'fahrzeuge_verwalten.php' || basename($_SERVER['PHP_SELF']) === 'fahrzeug_bearbeiten.php' ? 'active' : '' ?>" style="padding-left:32px;">Einheiten verwalten</a>
+                <a href="fahrzeug_eigenschaften.php" class="<?= basename($_SERVER['PHP_SELF']) === 'fahrzeug_eigenschaften.php' ? 'active' : '' ?>" style="padding-left:32px;">Eigenschaften definieren</a>
+                <a href="bereitstellungsraeume.php" class="<?= basename($_SERVER['PHP_SELF']) === 'bereitstellungsraeume.php' ? 'active' : '' ?>" style="padding-left:32px;">Bereitstellungsräume</a>
+            </div>
+        </div>
+        <a href="einsaetze.php" class="<?= basename($_SERVER['PHP_SELF']) === 'einsaetze.php' ? 'active' : '' ?>">Einsätze</a>
+        <a href="auswertungen.php" class="<?= basename($_SERVER['PHP_SELF']) === 'auswertungen.php' ? 'active' : '' ?>">Auswertung Flags</a>
+        <?php if (isAdmin()): ?>
+        <a href="benutzer.php" class="<?= basename($_SERVER['PHP_SELF']) === 'benutzer.php' || basename($_SERVER['PHP_SELF']) === 'benutzer_bearbeiten.php' ? 'active' : '' ?>">Benutzer &amp; Rollen</a>
+        <a href="einstellungen.php" class="<?= basename($_SERVER['PHP_SELF']) === 'einstellungen.php' ? 'active' : '' ?>">Grundeinstellungen</a>
+        <?php /* Menüpunkt "Anmeldeprotokoll" bewusst ausgeblendet, bis geklärt ist,
+                 ob das jemand sehen soll. Seite selbst bleibt admin-only unter
+                 anmeldeprotokoll.php erreichbar, nur der Link fehlt hier. */ ?>
+        <?php endif; ?>
+    </div>
+    <div class="content">

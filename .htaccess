@@ -1,0 +1,26 @@
+# Verhindert den direkten Aufruf sensibler Dateien im Browser,
+# auch wenn sie im selben Ordner wie index.php liegen.
+#
+# ACHTUNG - INSTALLATION:
+# setup.php ist hier absichtlich NICHT gesperrt, damit die Erstinstallation
+# funktioniert. Sobald setup.php erfolgreich durchgelaufen ist, unbedingt
+# "setup" in der Zeile unten ergaenzen (siehe auskommentierte Variante) oder
+# die Datei setup.php vom Server loeschen!
+
+<FilesMatch "^(config|db|config_save)\.php$">
+    Require all denied
+</FilesMatch>
+
+# Nach der Installation diese Zeile statt der obigen verwenden,
+# um zusaetzlich setup.php zu sperren:
+# <FilesMatch "^(config|db|config_save|setup)\.php$">
+#     Require all denied
+# </FilesMatch>
+
+# Falls "Require all denied" auf diesem Server nicht greift (aeltere Apache-Version):
+<IfModule !mod_authz_core.c>
+    <FilesMatch "^(config|db|config_save)\.php$">
+        Order allow,deny
+        Deny from all
+    </FilesMatch>
+</IfModule>
