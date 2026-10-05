@@ -1,0 +1,31 @@
+#!/bin/sh
+# pre-commit-Hook Einsatztagebuch
+# Aktivieren (einmal pro Klon): git config core.hooksPath .githooks
+#
+# Blockiert:
+#  1. config.php mit echten/lokalen Zugangsdaten (nur Platzhalter erlaubt)
+#  2. Altdateien: *-RZ-Buero*, public/-Ordner, ZIP-Dateien
+
+fail=0
+
+# 1. config.php: jede DB_*-Konstante muss ein HIER_DEIN_...-Platzhalter sein
+if git diff --cached --name-only --diff-filter=AM | grep -qx 'config.php'; then
+    echten=$(git show :config.php | grep -E "define\(\s*'DB_(HOST|NAME|USER|PASS)'" | grep -v 'HIER_DEIN_')
+    if [ -n "$echten" ]; then
+        echo "FEHLER: config.php enthaelt keine Platzhalter mehr (echte Zugangsdaten?):"
+        echo "$echten" | sed -e "s/.*'\(DB_[A-Z]*\)'.*/    \1/"
+        echo "  -> config.php nicht committen bzw. auf Platzhalter zuruecksetzen:"
+        echo "     git restore --staged config.php"
+        fail=1
+    fi
+fi
+
+# 2. Altdateien
+alt=$(git diff --cached --name-only --diff-filter=A | grep -E -i -e '-RZ-Buero' -e '^public/' -e '\.zip$')
+if [ -n "$alt" ]; then
+    echo "FEHLER: Altdateien duerfen nicht ins Repository (RZ-Buero, public/, ZIP):"
+    echo "$alt" | sed 's/^/    /'
+    fail=1
+fi
+
+exit $fail
