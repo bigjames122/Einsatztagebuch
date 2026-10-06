@@ -181,11 +181,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$istAbschluss) {
                 archiviert_von INT,
                 ist_bereitstellungsraum BOOLEAN NOT NULL DEFAULT FALSE,
                 gesperrt BOOLEAN NOT NULL DEFAULT FALSE,
+                uebertragen_am DATETIME NULL,
+                uebertragen_art VARCHAR(10) NULL,
                 FOREIGN KEY (archiviert_von) REFERENCES person(id)
             )",
             // Migration für bereits bestehende einsatz-Tabellen:
             "ALTER TABLE einsatz ADD COLUMN ist_bereitstellungsraum BOOLEAN NOT NULL DEFAULT FALSE",
             "ALTER TABLE einsatz ADD COLUMN gesperrt BOOLEAN NOT NULL DEFAULT FALSE",
+            // Datenübergabe: wann wurde der Einsatz zuletzt exportiert bzw. importiert ('export'/'import')
+            "ALTER TABLE einsatz ADD COLUMN uebertragen_am DATETIME NULL",
+            "ALTER TABLE einsatz ADD COLUMN uebertragen_art VARCHAR(10) NULL",
             "CREATE TABLE IF NOT EXISTS einsatz_zuweisung (
                 id INT AUTO_INCREMENT PRIMARY KEY,
                 benutzer_id INT NOT NULL,

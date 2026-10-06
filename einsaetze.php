@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/includes/auth.php';
+require_once __DIR__ . '/includes/uebergabe.php';
 checkLogin();
 
 $pdo = getDB();
@@ -39,7 +40,8 @@ $erlaubteStatusFilter = ['aktiv', 'beendet', 'archiviert'];
 $statusFilter = in_array($_GET['status'] ?? '', $erlaubteStatusFilter, true) ? $_GET['status'] : null;
 $nurListe = isset($_GET['nurliste']);
 
-$sql = "SELECT id, name, kuerzel, ort, status, beginn FROM einsatz WHERE ist_bereitstellungsraum = 0";
+$uebertragungSpalten = einsatzHatUebertragungsSpalten($pdo) ? ', uebertragen_am, uebertragen_art' : '';
+$sql = "SELECT id, name, kuerzel, ort, status, beginn{$uebertragungSpalten} FROM einsatz WHERE ist_bereitstellungsraum = 0";
 $params = [];
 
 if ($einsatzIds !== 'ALLE') {
@@ -184,7 +186,13 @@ require __DIR__ . '/includes/header.php';
                 <td style="padding:8px;"><?= htmlspecialchars($e['name']) ?></td>
                 <td style="padding:8px;"><?= htmlspecialchars($e['ort'] ?? '–') ?></td>
                 <td style="padding:8px;"><?= htmlspecialchars($e['beginn']) ?></td>
-                <td style="padding:8px;"><?= htmlspecialchars($e['status']) ?></td>
+                <td style="padding:8px;">
+                    <?= htmlspecialchars($e['status']) ?>
+                    <?php $uebertragenText = einsatzUebertragenText($e['uebertragen_am'] ?? null, $e['uebertragen_art'] ?? null); ?>
+                    <?php if ($uebertragenText): ?>
+                        <div class="sub" style="font-size:12px;">übertragen am <?= htmlspecialchars($uebertragenText) ?></div>
+                    <?php endif; ?>
+                </td>
                 <td style="padding:8px;">
                     <a href="tagebuch.php?einsatz_id=<?= $e['id'] ?>">Tagebuch</a>
                     &nbsp;|&nbsp;

@@ -17,6 +17,34 @@ function ueQuery(PDO $pdo, string $sql, array $params = []): array {
     return $stmt->fetchAll();
 }
 
+/**
+ * Gibt es die Spalten einsatz.uebertragen_am/-art? Sie kommen aus setup.php; auf einem Server, auf dem
+ * setup.php nach einem Update noch nicht lief, fehlen sie - dann läuft alles ohne diese Anzeige weiter.
+ */
+function einsatzHatUebertragungsSpalten(PDO $pdo): bool {
+    static $vorhanden = null;
+    if ($vorhanden === null) {
+        $vorhanden = !empty(ueQuery($pdo, "SHOW COLUMNS FROM einsatz LIKE 'uebertragen_am'"));
+    }
+    return $vorhanden;
+}
+
+/** Vermerkt am Einsatz, dass er jetzt exportiert bzw. importiert wurde. */
+function einsatzMarkiereUebertragen(PDO $pdo, int $einsatzId, string $art): void {
+    if (!einsatzHatUebertragungsSpalten($pdo)) {
+        return;
+    }
+    $pdo->prepare("UPDATE einsatz SET uebertragen_am = NOW(), uebertragen_art = ? WHERE id = ?")->execute([$art, $einsatzId]);
+}
+
+/** "06.10.2026 10:28 (Export)" für die Anzeige, oder null wenn nie übertragen. */
+function einsatzUebertragenText(?string $am, ?string $art): ?string {
+    if ($am === null || $am === '' || ($zeit = strtotime($am)) === false) {
+        return null;
+    }
+    return date('d.m.Y H:i', $zeit) . ($art === 'import' ? ' (importiert)' : ($art === 'export' ? ' (exportiert)' : ''));
+}
+
 /** Leere Strings als NULL (für optionale Datums-/Textspalten). */
 function ueNull($wert): ?string {
     if ($wert === null) {
@@ -561,6 +589,7 @@ function uebergabeImportiere(PDO $pdo, array $daten, array $aktionen, int $impor
                 $istRaum ? 1 : 0, !empty($e['gesperrt']) ? 1 : 0,
             ]);
             $neueEinsatzId = (int) $pdo->lastInsertId();
+            einsatzMarkiereUebertragen($pdo, $neueEinsatzId, 'import');
 
             // Tagebuch: erst alle Einträge, danach die Bezüge zwischen ihnen
             $eintragIds = [];

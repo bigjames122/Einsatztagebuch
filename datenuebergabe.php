@@ -48,6 +48,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $fehler = 'Export fehlgeschlagen: ' . $e->getMessage();
             }
             if ($json !== null) {
+                // Übertragung am Einsatz vermerken (Anzeige in der Einsatzliste)
+                foreach ($export['einsaetze'] as $ex) {
+                    einsatzMarkiereUebertragen($pdo, (int) $ex['ref'], 'export');
+                }
                 // Quelle sperren: erst nach erfolgreichem Aufbau der Datei. Admin/Chef des Stabes sehen
                 // gesperrte Einsätze weiterhin, normale Benutzer ohne Einzelzuweisung nicht mehr.
                 if (!empty($_POST['quelle_sperren'])) {
@@ -126,7 +130,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 // Auswahl für den Export: echte Einsätze + aktive Bereitstellungsräume
 $exportListe = $pdo->query(
-    "SELECT e.id, e.kuerzel, e.name, e.status, e.beginn, e.ist_bereitstellungsraum, e.gesperrt,
+    "SELECT e.id, e.kuerzel, e.name, e.status, e.beginn, e.ist_bereitstellungsraum, e.gesperrt"
+    . (einsatzHatUebertragungsSpalten($pdo) ? ', e.uebertragen_am, e.uebertragen_art' : '') . ",
             (SELECT COUNT(*) FROM tagebucheintrag t WHERE t.einsatz_id = e.id) AS n_tagebuch,
             (SELECT COUNT(*) FROM aufgabe a WHERE a.einsatz_id = e.id) AS n_aufgaben,
             (SELECT COUNT(*) FROM einsatz_fahrzeug f WHERE f.einsatz_id = e.id) AS n_fahrzeuge
@@ -258,6 +263,10 @@ require __DIR__ . '/includes/header.php';
                     <td style="padding:8px;"><?= htmlspecialchars($e['name']) ?></td>
                     <td style="padding:8px;">
                         <?= $istRaum ? 'Bereitstellungsraum' : 'Einsatz' ?> · <?= htmlspecialchars($e['status']) ?><?= $e['gesperrt'] ? ' · gesperrt' : '' ?>
+                        <?php $uebertragenText = einsatzUebertragenText($e['uebertragen_am'] ?? null, $e['uebertragen_art'] ?? null); ?>
+                        <?php if ($uebertragenText): ?>
+                            <div class="sub" style="font-size:12px;">übertragen am <?= htmlspecialchars($uebertragenText) ?></div>
+                        <?php endif; ?>
                     </td>
                     <td style="padding:8px;"><?= $e['n_tagebuch'] ?> Einträge, <?= $e['n_aufgaben'] ?> Aufgaben, <?= $e['n_fahrzeuge'] ?> Einheiten</td>
                 </tr>
