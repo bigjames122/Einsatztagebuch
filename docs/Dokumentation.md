@@ -98,10 +98,10 @@ Tabellen mit Aufgaben-Bezug aktualisieren sich automatisch alle 20 Sekunden per 
 Anlegen/Bearbeiten mit Leaflet-Karte: Adresssuche, Klick auf Karte oder Marker-Verschieben setzt Koordinaten *und* schreibt die Adresse per Rückwärts-Geocoding zurück ins Ortsfeld. Kürzel wird beim Tippen des Namens live vorbelegt (`JJJJMMDD-Name`). Status aktiv/beendet/archiviert; das Setzen auf "beendet" ist Admin/CdS vorbehalten und schließt automatisch alle offenen Aufgaben des Einsatzes (mit Tagebuch-Dokumentation und Statusverlauf-Eintrag).
 
 ### 6.4 Tagebuch (`tagebuch.php`, `eintrag_bearbeiten.php`, `tagebucheintraege.php`)
-`tagebuch.php` zeigt/erfasst Einträge zu einem konkreten Einsatz (Wann, Von, An, Text, Flags, optional direkte Aufgabengenerierung). `tagebucheintraege.php` ist die einsatzübergreifende Übersicht mit Sortierung, Spaltenfiltern und Flag-Filterung. Einträge selbst sind nach dem Erfassen inhaltlich nicht mehr änderbar – nur die Flags lassen sich über `eintrag_bearbeiten.php` nachträglich anpassen.
+`tagebuch.php` zeigt/erfasst Einträge zu einem konkreten Einsatz (Wann, Von, An, Text, Flags, optional direkte Aufgabengenerierung – nur für Admin und Chef des Stabes, serverseitig geprüft). `tagebucheintraege.php` ist die einsatzübergreifende Übersicht mit Sortierung, Spaltenfiltern und Flag-Filterung. Einträge selbst sind nach dem Erfassen inhaltlich nicht mehr änderbar – nur die Flags lassen sich über `eintrag_bearbeiten.php` nachträglich anpassen.
 
 ### 6.5 Aufgaben (`aufgaben.php`, `aufgabe_bearbeiten.php`, `aufgabe_aus_eintrag.php`)
-Aufgaben entstehen entweder direkt beim Anlegen eines Tagebucheintrags oder nachträglich aus einem bestehenden Eintrag (Admin/CdS). Jede Aufgabenerstellung sowie jede Erledigung ohne eigenen Kommentar erzeugt automatisch einen Tagebucheintrag ("Aufgabe zum Eintrag #N: …", `Von: ETB`). Drei Ansichten: Mir zugewiesen / Offene / Alle, mit Sachgebiets-, Prioritäts- und Fristanzeige.
+Aufgaben entstehen entweder direkt beim Anlegen eines Tagebucheintrags oder nachträglich aus einem bestehenden Eintrag – beides nur für Admin und Chef des Stabes (normale Benutzer sehen die Möglichkeit nicht). Jede Aufgabenerstellung sowie jede Erledigung ohne eigenen Kommentar erzeugt automatisch einen Tagebucheintrag ("Aufgabe zum Eintrag #N: …", `Von: ETB`). Drei Ansichten: Mir zugewiesen / Offene / Alle, mit Sachgebiets-, Prioritäts- und Fristanzeige.
 
 ### 6.6 Fahrzeuge & Einheiten (`fahrzeuge.php`, `fahrzeuge_verwalten.php`, `fahrzeug_eigenschaften.php`, `fahrzeug_bearbeiten.php`, `bereitstellungsraeume.php`, `einsatz_fahrzeug_bearbeiten.php`)
 Ausklappbares Menü mit drei Teilen:
@@ -123,6 +123,13 @@ Druckoptimiertes Einzeldokument je Einsatz (Kopfdaten, alle Tagebucheinträge **
 
 ### 6.10 Setup (`setup.php`)
 Idempotentes Installationsskript: legt bei Erstinstallation Schema, Seeds (Sachgebiete S1–S6 und VO, Rollen, Flags, Fahrzeug-Eigenschaften) und den ersten Admin an; bei erneutem Aufruf werden nur fehlende Tabellen/Spalten ergänzt (keine zerstörenden Änderungen). Liest bei erneutem Aufruf die bestehende `config.php` aus und befüllt das Formular vor. `.htaccess` sperrt `config.php`, `db.php`, `config_save.php` vor direktem Webzugriff; `setup.php` muss nach der Installation manuell zusätzlich gesperrt werden.
+
+### 6.11 Datenübergabe (`datenuebergabe.php`, `includes/uebergabe.php`)
+Für Admin und Chef des Stabes. Überträgt Einsätze zwischen zwei Servern, ohne den Webserver zu kopieren (z. B. Hosting ↔ Notfall-Notebook mit XAMPP):
+- **Export:** Einsätze (und aktive Bereitstellungsräume, vorausgewählt) anhaken → eine JSON-Datei mit Einsatz, Tagebuch (inkl. Flags und Bezügen), Aufgaben (inkl. Statusverlauf), Einheiten-Zuweisungen (inkl. Mannschaft und Eigenschaftswerten), Personal und Einzelzuweisungen. Optional „Quelle sperren“: setzt `gesperrt` am Einsatz (Admin/CdS sehen ihn weiterhin) und schreibt einen `ETB`-Tagebucheintrag. Passwörter und Login-Protokolle werden nie exportiert.
+- **Import:** Datei hochladen → Vorschau mit Auswahl je Einsatz → importieren. Existiert das Kürzel schon, wird standardmäßig übersprungen; „ersetzen“ löscht den lokalen Einsatz samt Daten (nur mit Bestätigung). Der Import läuft in einer Transaktion (alles oder nichts) und schreibt einen `ETB`-Eintrag ins Tagebuch.
+- **Schlüssel statt IDs:** Verweise laufen über Benutzername, Kürzel (Einheit, Sachgebiet) und Name (Flag, Eigenschaft, Person); die IDs werden beim Import neu vergeben. Fehlende Einheiten, Flags, Eigenschaften und Sachgebiete werden angelegt. Unbekannte Benutzer werden **inaktiv** mit ihren bisherigen Rollen angelegt (ohne Passwort, ein Admin schaltet sie frei).
+- **Einheiten:** Eine bereits an anderer Stelle „eingetroffene“ Einheit wird nicht doppelt gebucht; die Zuweisung wird übersprungen und im Bericht aufgeführt.
 
 ## 7. Wichtige Konventionen
 
@@ -168,6 +175,7 @@ Tagebucheinträge
 Einsätze
 Aufgaben
 Auswertung Flags
+Datenübergabe            (Admin und Chef des Stabes)
 Fahrzeuge & Einheiten  ▸
   ├─ Fahrzeuge & Einheiten
   ├─ Einheiten verwalten

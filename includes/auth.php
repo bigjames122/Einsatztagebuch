@@ -195,6 +195,11 @@ function darfAufgabeNachtraeglichErstellen(): bool {
     return isAdmin() || hatRolle('Chef des Stabes');
 }
 
+/** Wer darf Einsätze exportieren/importieren (Datenübergabe zwischen Servern): Admin und Chef des Stabes. */
+function darfDatenuebergabe(): bool {
+    return isAdmin() || hatRolle('Chef des Stabes');
+}
+
 /**
  * Liefert die pro Einsatz laufende Nummer eines Tagebucheintrags (ältester = 1),
  * exakt dieselbe Zählung wie die "Nr."-Spalte in tagebuch.php/tagebucheintraege.php.

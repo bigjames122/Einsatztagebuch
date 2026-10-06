@@ -29,6 +29,7 @@
             'aufgabe_aus_eintrag.php' => 'aufgaben',
             'einsaetze.php' => 'einsaetze',
             'einsatz_bearbeiten.php' => 'einsaetze',
+            'datenuebergabe.php' => 'einsaetze',
             'fahrzeuge.php' => 'fahrzeuge',
             'fahrzeuge_verwalten.php' => 'fahrzeuge',
             'fahrzeug_bearbeiten.php' => 'fahrzeuge',
@@ -93,6 +94,9 @@
         </div>
         <a href="einsaetze.php" class="<?= basename($_SERVER['PHP_SELF']) === 'einsaetze.php' ? 'active' : '' ?>">Einsätze</a>
         <a href="auswertungen.php" class="<?= basename($_SERVER['PHP_SELF']) === 'auswertungen.php' ? 'active' : '' ?>">Auswertung Flags</a>
+        <?php if (darfDatenuebergabe()): ?>
+        <a href="datenuebergabe.php" class="<?= basename($_SERVER['PHP_SELF']) === 'datenuebergabe.php' ? 'active' : '' ?>">Datenübergabe</a>
+        <?php endif; ?>
         <?php if (isAdmin()): ?>
         <a href="benutzer.php" class="<?= basename($_SERVER['PHP_SELF']) === 'benutzer.php' || basename($_SERVER['PHP_SELF']) === 'benutzer_bearbeiten.php' ? 'active' : '' ?>">Benutzer &amp; Rollen</a>
         <a href="einstellungen.php" class="<?= basename($_SERVER['PHP_SELF']) === 'einstellungen.php' ? 'active' : '' ?>">Grundeinstellungen</a>
