@@ -15,7 +15,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['aktion'] ?? '') === 'neuer
     $formAn                   = trim($_POST['an'] ?? '');
     $formInhalt                = trim($_POST['inhalt'] ?? '');
     $formFlagIds               = array_map('intval', $_POST['flag_ids'] ?? []);
-    $formAufgabeGenerieren     = isset($_POST['aufgabe_generieren']);
+    // Aufgabe direkt beim Eintragen generieren: nur Admin/Chef des Stabes (serverseitig, nicht nur ausgeblendet)
+    $formAufgabeGenerieren     = darfAufgabeNachtraeglichErstellen() && isset($_POST['aufgabe_generieren']);
     $formAufgabeBeschreibung   = trim($_POST['aufgabe_beschreibung'] ?? '');
     $formAufgabeStabsfunktion  = ($_POST['aufgabe_stabsfunktion_id'] ?? '') !== '' ? (int) $_POST['aufgabe_stabsfunktion_id'] : null;
     $formAufgabePrioritaet     = $_POST['aufgabe_prioritaet'] ?? 'normal';
@@ -658,6 +659,7 @@ require __DIR__ . '/includes/header.php';
                 </div>
             </div>
 
+            <?php if (darfAufgabeNachtraeglichErstellen()): ?>
             <div style="margin-bottom:12px; border-top:1px solid #eee; padding-top:12px;">
                 <label>
                     <input type="checkbox" name="aufgabe_generieren" id="dashAufgabeCheckbox"
@@ -698,6 +700,7 @@ require __DIR__ . '/includes/header.php';
                     </div>
                 </div>
             </div>
+            <?php endif; ?>
 
             </div>
             </div>
