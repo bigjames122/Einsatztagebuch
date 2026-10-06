@@ -125,14 +125,30 @@ $stmtOffen = $pdo->prepare(
 $stmtOffen->execute([$einsatzId]);
 $eintragIdsMitOffenerAufgabe = array_map('intval', array_column($stmtOffen->fetchAll(), 'ursprung_eintrag_id'));
 
+// Zu jedem Eintrag die daraus erzeugten Aufgaben (für den Aufklapp-Pfeil, wie im Dashboard)
+$aufgabenJeEintrag = [];
+$stmtAufg = $pdo->prepare(
+    "SELECT a.id, a.ursprung_eintrag_id, a.beschreibung, a.status, a.prioritaet, a.frist, a.erstellt_am,
+            sf.kuerzel AS stabsfunktion_kuerzel
+     FROM aufgabe a
+     LEFT JOIN stabsfunktion sf ON sf.id = a.stabsfunktion_id
+     WHERE a.einsatz_id = ? AND a.ursprung_eintrag_id IS NOT NULL
+     ORDER BY a.erstellt_am DESC"
+);
+$stmtAufg->execute([$einsatzId]);
+foreach ($stmtAufg->fetchAll() as $row) {
+    $aufgabenJeEintrag[$row['ursprung_eintrag_id']][] = $row;
+}
+
 
 // --- Wiederverwendbarer Zeilen-Renderer (auch fuer AJAX-Teilaktualisierung) ---
-function renderTagebuchZeilen($eintraege, $eintragIdsMitOffenerAufgabe) {
+function renderTagebuchZeilen($eintraege, $eintragIdsMitOffenerAufgabe, $aufgabenJeEintrag) {
 ?>
         <?php $zeilenzaehler = 0; ?>
         <?php foreach ($eintraege as $e): ?>
             <?php
             $hatOffeneAufgabe = in_array((int) $e['id'], $eintragIdsMitOffenerAufgabe, true);
+            $aufgabenDesEintrags = $aufgabenJeEintrag[$e['id']] ?? [];
             $eintragDatum = substr($e['zeitstempel'], 0, 10);
             $eintragUhrzeit = substr($e['zeitstempel'], 11, 5);
             $zeitAnzeige = ($eintragDatum === date('Y-m-d'))
@@ -142,6 +158,12 @@ function renderTagebuchZeilen($eintraege, $eintragIdsMitOffenerAufgabe) {
             $zeilenzaehler++;
             ?>
             <tr id="eintrag-<?= $e['id'] ?>" class="<?= trim($zebraKlasse) ?>" style="border-bottom:1px solid #f0f0f0; vertical-align:top;<?= $hatOffeneAufgabe ? ' background:#fdecea;' : '' ?>">
+                <td style="padding:8px;">
+                    <?php if (!empty($aufgabenDesEintrags)): ?>
+                        <button type="button" class="aufgaben-toggle" data-target="aufg-<?= $e['id'] ?>" title="Zugehörige Aufgaben ein-/ausklappen"
+                                style="background:none; border:1px solid #ccc; border-radius:4px; width:24px; height:24px; cursor:pointer; line-height:1;">▸</button>
+                    <?php endif; ?>
+                </td>
                 <td style="padding:8px; white-space:nowrap;"><?= $e['laufende_nummer'] ?></td>
                 <td style="padding:8px; white-space:nowrap;"><?= htmlspecialchars($zeitAnzeige) ?></td>
                 <td style="padding:8px; white-space:nowrap;"><?= htmlspecialchars($e['von']) ?></td>
@@ -156,16 +178,41 @@ function renderTagebuchZeilen($eintraege, $eintragIdsMitOffenerAufgabe) {
                     <?php endif; ?>
                 </td>
             </tr>
+            <?php if (!empty($aufgabenDesEintrags)): ?>
+                <tr id="aufg-<?= $e['id'] ?>" class="aufgaben-zeile" style="display:none;">
+                    <td></td>
+                    <td colspan="8" style="padding:4px 8px 16px;">
+                        <div style="background:#f9f9f9; border-radius:4px; padding:10px;">
+                            <table style="width:100%; border-collapse:collapse; font-size:13px;">
+                                <?php $innererZaehler = 0; ?>
+                                <?php foreach ($aufgabenDesEintrags as $a): ?>
+                                    <?php $innereZebra = ($innererZaehler++ % 2 === 0) ? ' row-even' : ''; ?>
+                                    <tr class="klickbare-zeile<?= $innereZebra ?>" data-href="aufgabe_bearbeiten.php?id=<?= $a['id'] ?>" style="border-bottom:1px solid #eee; cursor:pointer;">
+                                        <td style="padding:4px 8px 4px 0; white-space:nowrap; color:#6b6b6b;"><?= htmlspecialchars(str_replace('-', '.', substr($a['erstellt_am'], 0, 10)) . ' ' . substr($a['erstellt_am'], 11, 5)) ?></td>
+                                        <td style="padding:4px 8px;"><?= htmlspecialchars($a['beschreibung']) ?></td>
+                                        <td style="padding:4px 8px; white-space:nowrap;"><?= htmlspecialchars($a['stabsfunktion_kuerzel'] ?? '–') ?></td>
+                                        <td style="padding:4px 8px; white-space:nowrap;<?= $a['prioritaet'] === 'hoch' ? ' color:#8b0000; font-weight:bold;' : '' ?>"><?= htmlspecialchars($a['prioritaet']) ?></td>
+                                        <td style="padding:4px 8px; white-space:nowrap;"><?= htmlspecialchars($a['status']) ?></td>
+                                        <td style="padding:4px 0; white-space:nowrap;">
+                                            <?= $a['frist'] ? htmlspecialchars(str_replace('T', ' ', substr($a['frist'], 0, 16))) : '–' ?>
+                                        </td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            </table>
+                        </div>
+                    </td>
+                </tr>
+            <?php endif; ?>
         <?php endforeach; ?>
         <?php if (empty($eintraege)): ?>
-            <tr><td colspan="8" style="padding:8px;" class="sub">Noch keine Einträge vorhanden.</td></tr>
+            <tr><td colspan="9" style="padding:8px;" class="sub">Noch keine Einträge vorhanden.</td></tr>
         <?php endif; ?>
 <?php
 }
 
 // --- AJAX-Teilaktualisierung: nur die Tabellenzeilen liefern ---
 if (($_GET['partial'] ?? '') === 'eintraege') {
-    renderTagebuchZeilen($eintraege, $eintragIdsMitOffenerAufgabe);
+    renderTagebuchZeilen($eintraege, $eintragIdsMitOffenerAufgabe, $aufgabenJeEintrag);
     exit;
 }
 
@@ -295,6 +342,7 @@ require __DIR__ . '/includes/header.php';
     <table id="tagebuchEintraegeTabelle" style="width:100%; border-collapse: collapse; font-size:14px;">
         <thead>
             <tr style="text-align:left; border-bottom:1px solid #e5e5e5;">
+                <th style="padding:8px; width:1%; white-space:nowrap;"></th>
                 <th style="padding:8px; width:1%; white-space:nowrap;">Nr.</th>
                 <th style="padding:8px; width:1%; white-space:nowrap;">Wann</th>
                 <th style="padding:8px; width:1%; white-space:nowrap;">Von</th>
@@ -306,7 +354,7 @@ require __DIR__ . '/includes/header.php';
             </tr>
         </thead>
         <tbody>
-        <?php renderTagebuchZeilen($eintraege, $eintragIdsMitOffenerAufgabe); ?>
+        <?php renderTagebuchZeilen($eintraege, $eintragIdsMitOffenerAufgabe, $aufgabenJeEintrag); ?>
         </tbody>
     </table>
     </div>
@@ -346,11 +394,42 @@ require __DIR__ . '/includes/header.php';
         var tbody = tabelle.querySelector('tbody');
         var einsatzId = <?= (int) $einsatzId ?>;
 
+        // Pfeil: zugehörige Aufgaben zu einem Eintrag ein-/ausklappen, Klick auf eine Aufgabe öffnet sie.
+        // Delegiert am tbody, damit es auch nach der Teilaktualisierung weiter funktioniert.
+        tbody.addEventListener('click', function (ereignis) {
+            var knopf = ereignis.target.closest('.aufgaben-toggle');
+            if (knopf) {
+                var zeile = document.getElementById(knopf.dataset.target);
+                if (zeile) {
+                    var offen = zeile.style.display !== 'none';
+                    zeile.style.display = offen ? 'none' : 'table-row';
+                    knopf.textContent = offen ? '▸' : '▾';
+                }
+                return;
+            }
+            var aufgabe = ereignis.target.closest('.klickbare-zeile');
+            if (aufgabe && aufgabe.dataset.href) {
+                window.location.href = aufgabe.dataset.href;
+            }
+        });
+
         function aktualisieren() {
             fetch('tagebuch.php?einsatz_id=' + einsatzId + '&partial=eintraege', { cache: 'no-store' })
                 .then(function (r) { return r.text(); })
                 .then(function (html) {
+                    // Bereits aufgeklappte Einträge nach dem Neuladen wieder aufgeklappt lassen
+                    var offeneIds = Array.prototype.slice.call(tbody.querySelectorAll('.aufgaben-zeile'))
+                        .filter(function (z) { return z.style.display !== 'none'; })
+                        .map(function (z) { return z.id; });
                     tbody.innerHTML = html;
+                    offeneIds.forEach(function (id) {
+                        var zeile = document.getElementById(id);
+                        var knopf = tbody.querySelector('.aufgaben-toggle[data-target="' + id + '"]');
+                        if (zeile && knopf) {
+                            zeile.style.display = 'table-row';
+                            knopf.textContent = '▾';
+                        }
+                    });
                 })
                 .catch(function () {});
         }
