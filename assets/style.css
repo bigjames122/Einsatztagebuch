@@ -134,6 +134,25 @@ a:visited {
     color: #1a1a1a;
     font-weight: 600;
 }
+/* Ausklappbarer Gruppenkopf ohne eigene Seite (z. B. "Management") */
+.sidebar .nav-gruppen-knopf {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding: 12px 20px;
+    background: none;
+    border: none;
+    border-left: 3px solid transparent;
+    color: #444;
+    font-family: inherit;
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+}
+.sidebar .nav-gruppen-knopf:hover {
+    background: #f7f7f7;
+}
 
 /* Content */
 .content {

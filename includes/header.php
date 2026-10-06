@@ -94,15 +94,28 @@
         </div>
         <a href="einsaetze.php" class="<?= basename($_SERVER['PHP_SELF']) === 'einsaetze.php' ? 'active' : '' ?>">Einsätze</a>
         <a href="auswertungen.php" class="<?= basename($_SERVER['PHP_SELF']) === 'auswertungen.php' ? 'active' : '' ?>">Auswertung Flags</a>
+        <?php
+        // Management (am Ende des Menüs): Admin sieht alle drei Punkte, Chef des Stabes nur die Datenübergabe.
+        $managementSeiten = ['benutzer.php', 'benutzer_bearbeiten.php', 'einstellungen.php', 'datenuebergabe.php'];
+        $aufManagementSeite = in_array(basename($_SERVER['PHP_SELF']), $managementSeiten, true);
+        ?>
         <?php if (darfDatenuebergabe()): ?>
-        <a href="datenuebergabe.php" class="<?= basename($_SERVER['PHP_SELF']) === 'datenuebergabe.php' ? 'active' : '' ?>">Datenübergabe</a>
-        <?php endif; ?>
-        <?php if (isAdmin()): ?>
-        <a href="benutzer.php" class="<?= basename($_SERVER['PHP_SELF']) === 'benutzer.php' || basename($_SERVER['PHP_SELF']) === 'benutzer_bearbeiten.php' ? 'active' : '' ?>">Benutzer &amp; Rollen</a>
-        <a href="einstellungen.php" class="<?= basename($_SERVER['PHP_SELF']) === 'einstellungen.php' ? 'active' : '' ?>">Grundeinstellungen</a>
-        <?php /* Menüpunkt "Anmeldeprotokoll" bewusst ausgeblendet, bis geklärt ist,
-                 ob das jemand sehen soll. Seite selbst bleibt admin-only unter
-                 anmeldeprotokoll.php erreichbar, nur der Link fehlt hier. */ ?>
+        <div class="nav-gruppe">
+            <button type="button" id="managementNavToggle" class="nav-gruppen-knopf" aria-label="Untermenü ein-/ausklappen">
+                <span>Management</span>
+                <span id="managementNavPfeil" style="font-size:12px; opacity:0.8;"><?= $aufManagementSeite ? '▾' : '▸' ?></span>
+            </button>
+            <div id="managementNavUnter" style="<?= $aufManagementSeite ? '' : 'display:none;' ?>">
+                <?php if (isAdmin()): ?>
+                <a href="benutzer.php" class="<?= basename($_SERVER['PHP_SELF']) === 'benutzer.php' || basename($_SERVER['PHP_SELF']) === 'benutzer_bearbeiten.php' ? 'active' : '' ?>" style="padding-left:32px;">Benutzer &amp; Rollen</a>
+                <a href="einstellungen.php" class="<?= basename($_SERVER['PHP_SELF']) === 'einstellungen.php' ? 'active' : '' ?>" style="padding-left:32px;">Grundeinstellungen</a>
+                <?php /* Menüpunkt "Anmeldeprotokoll" bewusst ausgeblendet, bis geklärt ist,
+                         ob das jemand sehen soll. Seite selbst bleibt admin-only unter
+                         anmeldeprotokoll.php erreichbar, nur der Link fehlt hier. */ ?>
+                <?php endif; ?>
+                <a href="datenuebergabe.php" class="<?= basename($_SERVER['PHP_SELF']) === 'datenuebergabe.php' ? 'active' : '' ?>" style="padding-left:32px;">Datenübergabe</a>
+            </div>
+        </div>
         <?php endif; ?>
         <div class="sidebar-impressum">
             published by Roland Zenz under

@@ -176,14 +176,17 @@ Tagebucheinträge
 Einsätze
 Aufgaben
 Auswertung Flags
-Datenübergabe            (Admin und Chef des Stabes)
 Fahrzeuge & Einheiten  ▸
   ├─ Fahrzeuge & Einheiten
   ├─ Einheiten verwalten
   ├─ Eigenschaften definieren
   └─ Bereitstellungsräume
-Benutzer & Rollen        (nur Admin)
+Management             ▸   (ganz am Ende; Gruppenkopf ohne eigene Seite)
+  ├─ Benutzer & Rollen     (nur Admin)
+  ├─ Grundeinstellungen    (nur Admin)
+  └─ Datenübergabe         (Admin und Chef des Stabes)
 ```
+Die Gruppe „Management“ ist für normale Benutzer ausgeblendet; der Chef des Stabes sieht nur „Datenübergabe“. Auf einer der Seiten der Gruppe klappt sie automatisch auf.
 
 ---
 

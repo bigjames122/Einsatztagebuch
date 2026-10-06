@@ -24,6 +24,19 @@
         });
     }
 
+    var managementToggle = document.getElementById('managementNavToggle');
+    var managementUnter = document.getElementById('managementNavUnter');
+    var managementPfeil = document.getElementById('managementNavPfeil');
+    if (managementToggle && managementUnter) {
+        managementToggle.addEventListener('click', function () {
+            var offen = managementUnter.style.display !== 'none';
+            managementUnter.style.display = offen ? 'none' : 'block';
+            if (managementPfeil) {
+                managementPfeil.textContent = offen ? '▸' : '▾';
+            }
+        });
+    }
+
     var dashboardToggle = document.getElementById('dashboardNavToggle');
     var dashboardUnter = document.getElementById('dashboardNavUnter');
     if (dashboardToggle && dashboardUnter) {
