@@ -43,9 +43,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $inhalt      = trim($_POST['inhalt'] ?? '');
     $flagIds     = array_map('intval', $_POST['flag_ids'] ?? []);
 
-    $aufgabeGenerieren     = isset($_POST['aufgabe_generieren']);
+    // Aufgabe direkt beim Eintragen generieren: nur Admin/Chef des Stabes (serverseitig, nicht nur ausgeblendet)
+    $aufgabeGenerieren     = darfAufgabeNachtraeglichErstellen() && isset($_POST['aufgabe_generieren']);
     $aufgabeBeschreibung   = trim($_POST['aufgabe_beschreibung'] ?? '');
-    $aufgabeStabsfunktion  = $_POST['aufgabe_stabsfunktion_id'] !== '' ? (int) $_POST['aufgabe_stabsfunktion_id'] : null;
+    $aufgabeStabsfunktion  = ($_POST['aufgabe_stabsfunktion_id'] ?? '') !== '' ? (int) $_POST['aufgabe_stabsfunktion_id'] : null;
     $aufgabePrioritaet     = $_POST['aufgabe_prioritaet'] ?? 'normal';
     $aufgabeFrist          = ($_POST['aufgabe_frist'] ?? '') !== '' ? $_POST['aufgabe_frist'] : null;
 
@@ -236,6 +237,7 @@ require __DIR__ . '/includes/header.php';
             </div>
         </div>
 
+        <?php if (darfAufgabeNachtraeglichErstellen()): ?>
         <div style="margin-bottom:12px; border-top:1px solid #eee; padding-top:12px;">
             <label>
                 <input type="checkbox" name="aufgabe_generieren" id="aufgabeCheckbox"
@@ -276,6 +278,7 @@ require __DIR__ . '/includes/header.php';
                 </div>
             </div>
         </div>
+        <?php endif; ?>
 
         </div>
         </div>
@@ -315,8 +318,11 @@ require __DIR__ . '/includes/header.php';
     function toggleAufgabeFelder() {
         felder.style.display = checkbox.checked ? 'block' : 'none';
     }
-    checkbox.addEventListener('change', toggleAufgabeFelder);
-    toggleAufgabeFelder();
+    // Checkbox gibt es nur für Admin/Chef des Stabes
+    if (checkbox && felder) {
+        checkbox.addEventListener('change', toggleAufgabeFelder);
+        toggleAufgabeFelder();
+    }
 
     // Kommt man über einen Link mit #eintrag-<id> hierher (z.B. vom Dashboard),
     // zu dieser Zeile scrollen und kurz hervorheben.
