@@ -98,7 +98,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // auf erledigt setzen, im Verlauf protokollieren und im Tagebuch dokumentieren.
             if ($wirdNeuBeendet) {
                 $stmtOffeneAufgaben = $pdo->prepare(
-                    "SELECT a.id, sf.kuerzel AS stabsfunktion_kuerzel
+                    "SELECT a.id, a.beschreibung, a.ursprung_eintrag_id, sf.kuerzel AS stabsfunktion_kuerzel
                      FROM aufgabe a
                      LEFT JOIN stabsfunktion sf ON sf.id = a.stabsfunktion_id
                      WHERE a.einsatz_id = ? AND a.status IN ('offen', 'in_bearbeitung')"
@@ -126,7 +126,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $id,
                         $_SESSION['benutzer_id'],
                         $offeneAufgabe['stabsfunktion_kuerzel'] ?: '–',
-                        "Aufgabe Nr. {$offeneAufgabe['id']} automatisch erledigt (Einsatz beendet).",
+                        erledigtEintragText(
+                            $pdo,
+                            $offeneAufgabe['ursprung_eintrag_id'] ? (int) $offeneAufgabe['ursprung_eintrag_id'] : null,
+                            (string) $offeneAufgabe['beschreibung'],
+                            $kommentarAuto
+                        ),
                     ]);
                 }
             }

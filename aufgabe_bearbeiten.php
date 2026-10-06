@@ -61,15 +61,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif (!in_array($neuerStatus, $erlaubteStatus, true)) {
         $fehler = 'Ungültiger Status.';
     } else {
-        // Ohne eigenen Text, aber mit Status "erledigt": automatisch dokumentieren
-        // statt einen Text zu verlangen.
-        if ($kommentar === '' && $neuerStatus === 'erledigt') {
-            $eintragNummer = $ursprungseintrag
-                ? laufendeNummerTagebucheintrag($pdo, $aufgabe['einsatz_id'], $ursprungseintrag['zeitstempel'], $aufgabe['ursprung_eintrag_id'])
-                : null;
-            $kommentar = "Aufgabe Nr. {$aufgabeId} zum Tagebucheintrag Nr. "
-                . ($eintragNummer ?? '–') . " erledigt.";
-
+        // Beim Erledigen wird immer ein Tagebucheintrag erzeugt (auch mit eigenem Text):
+        // Ursprungseintrag, Aufgabe und Erledigt-Text (ohne eigenen Text steht dort "erledigt").
+        // Ist die Aufgabe schon erledigt und kommt nur ein weiterer Kommentar dazu, bleibt es beim Verlauf.
+        if ($neuerStatus === 'erledigt' && ($aufgabe['status'] !== 'erledigt' || $kommentar === '')) {
             $pdo->prepare(
                 "INSERT INTO tagebucheintrag (einsatz_id, zeitstempel, ersteller_id, von, an, inhalt)
                  VALUES (?, NOW(), ?, 'ETB', ?, ?)"
@@ -77,8 +72,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $aufgabe['einsatz_id'],
                 $_SESSION['benutzer_id'],
                 $aufgabe['stabsfunktion_kuerzel'] ?: '–',
-                $kommentar,
+                erledigtEintragText(
+                    $pdo,
+                    $aufgabe['ursprung_eintrag_id'] ? (int) $aufgabe['ursprung_eintrag_id'] : null,
+                    (string) $aufgabe['beschreibung'],
+                    $kommentar
+                ),
             ]);
+        }
+        // Verlaufseintrag braucht einen Text; ohne eigenen Text genügt "erledigt".
+        if ($kommentar === '' && $neuerStatus === 'erledigt') {
+            $kommentar = 'erledigt';
         }
 
         // Statusänderung an der Aufgabe selbst - nur wenn sich der Status wirklich ändert

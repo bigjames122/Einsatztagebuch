@@ -101,7 +101,7 @@ Anlegen/Bearbeiten mit Leaflet-Karte: Adresssuche, Klick auf Karte oder Marker-V
 `tagebuch.php` zeigt/erfasst Einträge zu einem konkreten Einsatz (Wann, Von, An, Text, Flags, optional direkte Aufgabengenerierung – nur für Admin und Chef des Stabes, serverseitig geprüft). `tagebucheintraege.php` ist die einsatzübergreifende Übersicht mit Sortierung, Spaltenfiltern und Flag-Filterung. Einträge selbst sind nach dem Erfassen inhaltlich nicht mehr änderbar – nur die Flags lassen sich über `eintrag_bearbeiten.php` nachträglich anpassen.
 
 ### 6.5 Aufgaben (`aufgaben.php`, `aufgabe_bearbeiten.php`, `aufgabe_aus_eintrag.php`)
-Aufgaben entstehen entweder direkt beim Anlegen eines Tagebucheintrags oder nachträglich aus einem bestehenden Eintrag – beides nur für Admin und Chef des Stabes (normale Benutzer sehen die Möglichkeit nicht). Jede Aufgabenerstellung sowie jede Erledigung ohne eigenen Kommentar erzeugt automatisch einen Tagebucheintrag ("Aufgabe zum Eintrag #N: …", `Von: ETB`). Drei Ansichten: Mir zugewiesen / Offene / Alle, mit Sachgebiets-, Prioritäts- und Fristanzeige.
+Aufgaben entstehen entweder direkt beim Anlegen eines Tagebucheintrags oder nachträglich aus einem bestehenden Eintrag – beides nur für Admin und Chef des Stabes (normale Benutzer sehen die Möglichkeit nicht). Jede Aufgabenerstellung ("Aufgabe zum Eintrag #N: …") sowie jede Erledigung (Ursprungseintrag, `Aufgabe: …`, `Erledigt: …`, siehe 7.3) erzeugt automatisch einen Tagebucheintrag mit `Von: ETB`. Drei Ansichten: Mir zugewiesen / Offene / Alle, mit Sachgebiets-, Prioritäts- und Fristanzeige.
 
 ### 6.6 Fahrzeuge & Einheiten (`fahrzeuge.php`, `fahrzeuge_verwalten.php`, `fahrzeug_eigenschaften.php`, `fahrzeug_bearbeiten.php`, `bereitstellungsraeume.php`, `einsatz_fahrzeug_bearbeiten.php`)
 Ausklappbares Menü mit drei Teilen:
@@ -146,8 +146,8 @@ Die pro Einsatz laufende Nummer eines Tagebucheintrags basiert **auf der Eingabe
 ### 7.3 Automatische Tagebuch-Dokumentation
 Folgende Aktionen erzeugen automatisch einen Tagebucheintrag mit `Von: ETB`:
 - Aufgabe erstellt ("Aufgabe zum Eintrag #N: …")
-- Aufgabe ohne eigenen Kommentar erledigt
-- Einsatz automatisch beendet → offene Aufgaben geschlossen
+- Aufgabe erledigt (immer, auch mit eigenem Text; bei einer bereits erledigten Aufgabe bleibt ein weiterer Kommentar nur im Aufgaben-Verlauf). Aufbau des Eintrags: Text des Ursprungs-Tagebucheintrags (falls vorhanden), Leerzeile, `Aufgabe: <Beschreibung>`, `Erledigt: <eigener Text, sonst "erledigt">` (Funktion `erledigtEintragText()` in `includes/auth.php`)
+- Einsatz automatisch beendet → offene Aufgaben geschlossen (gleicher Aufbau, `Erledigt: Automatisch erledigt, da der Einsatz beendet wurde.`)
 - Personal eingetroffen/eingerückt (Flag "Personal", `An: S1`)
 - Mannschaftsstand-Snapshot ("ETB eintragen"-Button bei Fahrzeugen)
 

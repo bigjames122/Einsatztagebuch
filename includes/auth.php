@@ -221,6 +221,28 @@ function laufendeNummerTagebucheintrag(PDO $pdo, int $einsatzId, string $zeitste
     return (int) $stmt->fetch()['n'];
 }
 
+/**
+ * Text des automatischen Tagebucheintrags, wenn eine Aufgabe erledigt wird:
+ *   <Text des Ursprungs-Tagebucheintrags, falls vorhanden>
+ *   (Leerzeile)
+ *   Aufgabe: <Beschreibung>
+ *   Erledigt: <eigener Erledigt-Text, sonst "erledigt">
+ */
+function erledigtEintragText(PDO $pdo, ?int $ursprungEintragId, string $aufgabeBeschreibung, ?string $erledigtText): string {
+    $zeilen = [];
+    if ($ursprungEintragId) {
+        $stmt = $pdo->prepare("SELECT inhalt FROM tagebucheintrag WHERE id = ?");
+        $stmt->execute([$ursprungEintragId]);
+        $ursprung = $stmt->fetchColumn();
+        if ($ursprung !== false && trim((string) $ursprung) !== '') {
+            $zeilen[] = trim((string) $ursprung) . "\n";
+        }
+    }
+    $zeilen[] = 'Aufgabe: ' . trim($aufgabeBeschreibung);
+    $zeilen[] = 'Erledigt: ' . (($erledigtText !== null && trim($erledigtText) !== '') ? trim($erledigtText) : 'erledigt');
+    return implode("\n", $zeilen);
+}
+
 /** Login + Admin-Rechte erzwingen, sonst 403. */
 function requireAdmin(): void {
     checkLogin();
