@@ -108,6 +108,10 @@ if (!isset($eintraege)) {
     @media print {
         .drucken-leiste { display: none; }
     }
+    /* Aufgaben-Einträge: Rahmen statt reiner Hintergrundfarbe, damit es auch ohne Hintergrunddruck erkennbar bleibt */
+    .etb-aufgabe { display: inline-block; background: #e6f1fb; color: #0c447c; border: 1px solid #85b7eb; border-radius: 3px; padding: 0 5px; font-weight: bold; white-space: nowrap; }
+    .etb-aufgabe.erledigt { background: #eaf3de; color: #27500a; border-color: #97c459; }
+    .etb-herkunft { color: #555; }
 </style>
 </head>
 <body>
@@ -147,7 +151,7 @@ if (!isset($eintraege)) {
                 <td><?= htmlspecialchars(datumZeitTeile($e['zeitstempel'])['zeit'] ?? '') ?></td>
                 <td><?= htmlspecialchars($e['von']) ?></td>
                 <td><?= htmlspecialchars($e['an']) ?></td>
-                <td><?= nl2br(htmlspecialchars($e['inhalt'])) ?></td>
+                <td><?= tagebuchInhaltHtml($e['inhalt']) ?></td>
                 <td><?= htmlspecialchars($e['flag_namen'] ?? '') ?></td>
                 <td<?= einsatzKuerzelAttribute($e['einsatz_kuerzel']) ?>><?= einsatzKuerzelHtml($e['einsatz_kuerzel']) ?></td>
             </tr>

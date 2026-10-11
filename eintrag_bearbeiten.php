@@ -80,7 +80,7 @@ require __DIR__ . '/includes/header.php';
             · <strong>Erfasst von:</strong> <?= htmlspecialchars($eintrag['benutzername'] ?? '–') ?>
         </div>
         <div class="sub" style="margin-top:8px;"><strong>Text:</strong></div>
-        <p style="margin:2px 0 0;"><?= nl2br(htmlspecialchars($eintrag['inhalt'])) ?></p>
+        <p style="margin:2px 0 0;"><?= tagebuchInhaltHtml($eintrag['inhalt']) ?></p>
         <p class="sub" style="margin:8px 0 0;">Zeit, Von, An, Text und Ersteller sind nachträglich nicht änderbar.</p>
     </div>
 

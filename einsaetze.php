@@ -211,7 +211,7 @@ require __DIR__ . '/includes/header.php';
                                         <td style="padding:4px 8px; white-space:nowrap;">
                                             <?= htmlspecialchars($eintrag['von']) ?> → <?= htmlspecialchars($eintrag['an']) ?>
                                         </td>
-                                        <td style="padding:4px 0;"><?= htmlspecialchars($eintrag['inhalt']) ?></td>
+                                        <td style="padding:4px 0;"><?= tagebuchInhaltHtml($eintrag['inhalt']) ?></td>
                                     </tr>
                                 <?php endforeach; ?>
                             </table>

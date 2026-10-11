@@ -125,7 +125,7 @@ function renderTagebuchZeilen($eintraege, $eintragIdsMitOffenerAufgabe) {
                 <td style="padding:8px; white-space:nowrap;"><?= datumZeitHtml($e['zeitstempel'], true) ?></td>
                 <td style="padding:8px; white-space:nowrap;"><?= htmlspecialchars($e['von']) ?></td>
                 <td style="padding:8px; white-space:nowrap;"><?= htmlspecialchars($e['an']) ?></td>
-                <td style="padding:8px;"><?= nl2br(htmlspecialchars($e['inhalt'])) ?></td>
+                <td style="padding:8px;"><?= tagebuchInhaltHtml($e['inhalt']) ?></td>
                 <td style="padding:8px; white-space:nowrap;"><?= htmlspecialchars($e['flag_namen'] ?? '–') ?></td>
                 <td style="padding:8px; white-space:nowrap;"><?= htmlspecialchars($e['benutzername'] ?? '–') ?></td>
                 <td style="padding:8px; white-space:nowrap;">

@@ -89,6 +89,9 @@ if (!isset($eintraege)) {
     .von-an { white-space: nowrap; width:1%; }
     .einsatz { white-space: nowrap; width:1%; color: #b6b6b6; }
     .keine { padding: 40px; text-align: center; font-size: 24px; color: #888; }
+    .etb-aufgabe { display: inline-block; background: #0c447c; color: #e6f1fb; border-radius: 4px; padding: 0 8px; font-weight: bold; white-space: nowrap; }
+    .etb-aufgabe.erledigt { background: #27500a; color: #eaf3de; }
+    .etb-herkunft { color: #9a9a9a; }
 </style>
 </head>
 <body>
@@ -122,7 +125,7 @@ if (!isset($eintraege)) {
                     <td class="zeit"><?= datumZeitHtml($e['zeitstempel']) ?></td>
                     <td class="von-an"><?= htmlspecialchars($e['von']) ?></td>
                     <td class="von-an"><?= htmlspecialchars($e['an']) ?></td>
-                    <td><?= nl2br(htmlspecialchars($e['inhalt'])) ?></td>
+                    <td><?= tagebuchInhaltHtml($e['inhalt']) ?></td>
                     <td class="einsatz"<?= einsatzKuerzelAttribute($e['einsatz_kuerzel']) ?>><?= einsatzKuerzelHtml($e['einsatz_kuerzel']) ?></td>
                 </tr>
             <?php endforeach; ?>

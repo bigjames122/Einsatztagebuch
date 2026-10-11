@@ -86,7 +86,7 @@ require __DIR__ . '/includes/header.php';
     <div style="background:#f9f9f9; border-radius:4px; padding:12px; margin-bottom:16px; font-size:14px;">
         <div class="sub"><?= htmlspecialchars($eintrag['einsatz_kuerzel']) ?> – <?= htmlspecialchars($eintrag['einsatz_name']) ?></div>
         <div class="sub"><?= htmlspecialchars(formatDatumZeit($eintrag['zeitstempel'])) ?> · <?= htmlspecialchars($eintrag['von']) ?> → <?= htmlspecialchars($eintrag['an']) ?></div>
-        <p style="margin:8px 0 0;"><?= nl2br(htmlspecialchars($eintrag['inhalt'])) ?></p>
+        <p style="margin:8px 0 0;"><?= tagebuchInhaltHtml($eintrag['inhalt']) ?></p>
     </div>
 
     <?php if ($fehler): ?>

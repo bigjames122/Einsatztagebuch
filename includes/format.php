@@ -66,6 +66,34 @@ function einsatzKuerzelHtml(?string $kuerzel): string {
     return htmlspecialchars($kuerzel);
 }
 
+/**
+ * Text eines Tagebucheintrags als HTML (bereits escaped, Zeilenumbrüche als <br>).
+ * Automatische Aufgaben-Einträge ("Aufgabe #13 …", "Aufgabe #13 erledigt …") bekommen
+ * ein farbiges Etikett mit Symbol, die Zeile "aus Tagebucheintrag #…" wird dezent dargestellt.
+ * Der gespeicherte Text bleibt unverändert reiner Text.
+ * $maxZeichen: optional kürzen (Listen).
+ */
+function tagebuchInhaltHtml(?string $inhalt, ?int $maxZeichen = null): string {
+    $text = (string) $inhalt;
+    if ($maxZeichen !== null) {
+        $text = mb_strimwidth($text, 0, $maxZeichen, '…');
+    }
+    if (!preg_match('/^Aufgabe #\d+( erledigt)?/u', $text, $m)) {
+        return nl2br(htmlspecialchars($text));
+    }
+    $erledigt = !empty($m[1]);
+    $html = '<span class="etb-aufgabe' . ($erledigt ? ' erledigt' : '') . '">'
+        . ($erledigt ? '✔' : '📋') . ' ' . htmlspecialchars($m[0]) . '</span>';
+    $zeilen = explode("\n", substr($text, strlen($m[0])));
+    $html .= htmlspecialchars(array_shift($zeilen));
+    foreach ($zeilen as $zeile) {
+        $html .= '<br>' . (strpos($zeile, 'aus Tagebucheintrag') === 0
+            ? '<span class="etb-herkunft">' . htmlspecialchars($zeile) . '</span>'
+            : htmlspecialchars($zeile));
+    }
+    return $html;
+}
+
 /** Sortier- und Filterwert (voller Kürzel) für eine Zelle mit einsatzKuerzelHtml(). Bereits escaped. */
 function einsatzKuerzelAttribute(?string $kuerzel): string {
     $k = htmlspecialchars((string) $kuerzel);

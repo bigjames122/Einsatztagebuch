@@ -98,6 +98,24 @@ a:visited {
     line-height: 1.25;
 }
 
+/* Automatische Aufgaben-Einträge im Tagebuch: farbiges Etikett mit Symbol */
+.etb-aufgabe {
+    display: inline-block;
+    background: #e6f1fb;
+    color: #0c447c;
+    border-radius: 4px;
+    padding: 0 7px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.etb-aufgabe.erledigt {
+    background: #eaf3de;
+    color: #27500a;
+}
+.etb-herkunft {
+    color: #6b6b6b;
+}
+
 /* Lizenzhinweis ganz unten im Menü */
 .sidebar .sidebar-impressum {
     margin-top: auto;

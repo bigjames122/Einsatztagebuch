@@ -61,24 +61,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif (!in_array($neuerStatus, $erlaubteStatus, true)) {
         $fehler = 'Ungültiger Status.';
     } else {
-        // Ohne eigenen Text, aber mit Status "erledigt": automatisch dokumentieren
-        // statt einen Text zu verlangen.
-        if ($kommentar === '' && $neuerStatus === 'erledigt') {
-            $eintragNummer = $ursprungseintrag
-                ? laufendeNummerTagebucheintrag($pdo, $aufgabe['einsatz_id'], $ursprungseintrag['zeitstempel'], $aufgabe['ursprung_eintrag_id'])
-                : null;
-            $kommentar = "Aufgabe Nr. {$aufgabeId} zum Tagebucheintrag Nr. "
-                . ($eintragNummer ?? '–') . " erledigt.";
-
-            $pdo->prepare(
-                "INSERT INTO tagebucheintrag (einsatz_id, zeitstempel, ersteller_id, von, an, inhalt)
-                 VALUES (?, NOW(), ?, 'ETB', ?, ?)"
-            )->execute([
-                $aufgabe['einsatz_id'],
-                $_SESSION['benutzer_id'],
-                $aufgabe['stabsfunktion_kuerzel'] ?: '–',
-                $kommentar,
-            ]);
+        // Wird die Aufgabe gerade erledigt: immer im Tagebuch dokumentieren,
+        // ein eingegebener Text erscheint dort als Kommentar in Klammern.
+        if ($neuerStatus === 'erledigt' && $aufgabe['status'] !== 'erledigt') {
+            aufgabeErledigtDokumentieren($pdo, $aufgabe, $kommentar, (int) $_SESSION['benutzer_id']);
+        }
+        if ($kommentar === '') {
+            $kommentar = 'Als erledigt markiert.';
         }
 
         // Statusänderung an der Aufgabe selbst - nur wenn sich der Status wirklich ändert
@@ -159,7 +148,7 @@ require __DIR__ . '/includes/header.php';
                 · <?= htmlspecialchars($ursprungseintrag['von']) ?> → <?= htmlspecialchars($ursprungseintrag['an']) ?>
                 · erfasst von <?= htmlspecialchars($ursprungseintrag['benutzername'] ?? '–') ?>
             </div>
-            <p style="margin:8px 0 0;"><?= nl2br(htmlspecialchars($ursprungseintrag['inhalt'])) ?></p>
+            <p style="margin:8px 0 0;"><?= tagebuchInhaltHtml($ursprungseintrag['inhalt']) ?></p>
         </div>
     <?php endif; ?>
 
@@ -173,7 +162,7 @@ require __DIR__ . '/includes/header.php';
         <div style="margin-bottom:12px;">
             <label class="sub">Neuer Eintrag</label>
             <textarea name="kommentar" rows="3"
-                      placeholder="Pflichtfeld – außer bei Status „erledigt“: dann wird ohne Text automatisch ein Tagebucheintrag erzeugt."
+                      placeholder="Pflichtfeld – außer bei Status „erledigt“. Beim Erledigen erscheint der Text im Tagebuch als Kommentar."
                       style="width:100%; padding:10px; border:1px solid #ccc; border-radius:4px; font-family:inherit;"><?= htmlspecialchars($_POST['kommentar'] ?? '') ?></textarea>
         </div>
 
