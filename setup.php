@@ -363,6 +363,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$istAbschluss) {
             ['S5', 'Sachgebiet 5 Öffentlichkeitsarbeit'],
             ['S6', 'Sachgebiet 6 Kommunikation'],
             ['VO', 'Verbindungsoffizier'],
+            ['BAZ', 'Bereichsalarmzentrale'],
+            ['MSSt', 'Meldesammelstelle'],
         ];
         foreach ($stabsfunktionenSeed as [$kuerzel, $bezeichnung]) {
             try {

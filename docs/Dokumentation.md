@@ -23,7 +23,7 @@ Es gibt kein Build-System und keine Abhängigkeitsverwaltung – alle Dateien we
 
 ## 3. Grundkonzepte
 
-**SKKM-Stabsschema:** Die Organisation eines Einsatzes folgt den sechs Sachgebieten, ergänzt um den Verbindungsoffizier:
+**SKKM-Stabsschema:** Die Organisation eines Einsatzes folgt den sechs Sachgebieten, ergänzt um Verbindungsoffizier, Bereichsalarmzentrale und Meldesammelstelle:
 
 - S1 – Personal
 - S2 – Lage
@@ -32,6 +32,8 @@ Es gibt kein Build-System und keine Abhängigkeitsverwaltung – alle Dateien we
 - S5 – Öffentlichkeitsarbeit
 - S6 – Kommunikation
 - VO – Verbindungsoffizier
+- BAZ – Bereichsalarmzentrale
+- MSSt – Meldesammelstelle
 
 **Personen vs. Benutzer:** `person` sind reale Menschen (mit oder ohne Systemzugang), `benutzer` sind Login-Konten, die optional mit einer `person` verknüpft sind. Das erlaubt es, z. B. Personal in der Bestandsaufnahme zu erfassen, ohne dass diese Person einen eigenen Zugang braucht.
 
@@ -122,7 +124,7 @@ Einsatzübergreifende Auswertung aller Tagebucheinträge nach Flags, mit additiv
 Druckoptimiertes Einzeldokument je Einsatz (Kopfdaten, alle Tagebucheinträge **chronologisch nach taktischer Uhrzeit**, ausgelöste Aufgaben direkt beim jeweiligen Eintrag). Bewusst anders sortiert als die interaktiven Ansichten (siehe 7.2), da ein offizielles Dokument die taktische Zeitfolge abbilden soll.
 
 ### 6.10 Setup (`setup.php`)
-Idempotentes Installationsskript: legt bei Erstinstallation Schema, Seeds (Sachgebiete S1–S6 und VO, Rollen, Flags, Fahrzeug-Eigenschaften) und den ersten Admin an; bei erneutem Aufruf werden nur fehlende Tabellen/Spalten ergänzt (keine zerstörenden Änderungen). Liest bei erneutem Aufruf die bestehende `config.php` aus und befüllt das Formular vor. `.htaccess` sperrt `config.php`, `db.php`, `config_save.php` vor direktem Webzugriff; `setup.php` muss nach der Installation manuell zusätzlich gesperrt werden.
+Idempotentes Installationsskript: legt bei Erstinstallation Schema, Seeds (Sachgebiete S1–S6, VO, BAZ und MSSt, Rollen, Flags, Fahrzeug-Eigenschaften) und den ersten Admin an; bei erneutem Aufruf werden nur fehlende Tabellen/Spalten ergänzt (keine zerstörenden Änderungen). Liest bei erneutem Aufruf die bestehende `config.php` aus und befüllt das Formular vor. `.htaccess` sperrt `config.php`, `db.php`, `config_save.php` vor direktem Webzugriff; `setup.php` muss nach der Installation manuell zusätzlich gesperrt werden.
 
 ## 7. Wichtige Konventionen
 
