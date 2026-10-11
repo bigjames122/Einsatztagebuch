@@ -4,7 +4,7 @@ require_once __DIR__ . '/includes/auth.php';
 $pdo = getDB();
 
 // Angemeldet: normale Zugriffsrechte. Nicht angemeldet: nur von freigegebenen
-// IP-Adressen (Grundeinstellungen), sonst wie gewohnt zur Anmeldung.
+// IP-Adressen (Einstellungen), sonst wie gewohnt zur Anmeldung.
 if (!empty($_SESSION['benutzer_id'])) {
     $einsatzIds = zugreifbareEinsatzIds();
 } elseif (infoscreenOhneLoginErlaubt($pdo)) {

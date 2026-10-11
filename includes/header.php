@@ -97,8 +97,22 @@
         <a href="auswertungen.php" class="<?= basename($_SERVER['PHP_SELF']) === 'auswertungen.php' ? 'active' : '' ?>">Auswertung Flags</a>
         <?php if (isAdmin()): ?>
         <a href="benutzer.php" class="<?= basename($_SERVER['PHP_SELF']) === 'benutzer.php' || basename($_SERVER['PHP_SELF']) === 'benutzer_bearbeiten.php' ? 'active' : '' ?>">Benutzer &amp; Rollen</a>
-        <a href="flags_verwalten.php" class="<?= basename($_SERVER['PHP_SELF']) === 'flags_verwalten.php' ? 'active' : '' ?>">Flags verwalten</a>
-        <a href="einstellungen.php" class="<?= basename($_SERVER['PHP_SELF']) === 'einstellungen.php' ? 'active' : '' ?>">Grundeinstellungen</a>
+        <?php
+        $einstellungenSeiten = ['einstellungen.php', 'flags_verwalten.php'];
+        $aufEinstellungenSeite = in_array(basename($_SERVER['PHP_SELF']), $einstellungenSeiten, true);
+        ?>
+        <div class="nav-gruppe">
+            <div style="display:flex; align-items:stretch;">
+                <a href="einstellungen.php" class="<?= basename($_SERVER['PHP_SELF']) === 'einstellungen.php' ? 'active' : '' ?>" style="flex:1;">Einstellungen</a>
+                <button type="button" id="einstellungenNavToggle" aria-label="Untermenü ein-/ausklappen"
+                        style="background:none; border:none; color:inherit; cursor:pointer; padding:0 14px; font-size:12px; opacity:0.8;">
+                    <?= $aufEinstellungenSeite ? '▾' : '▸' ?>
+                </button>
+            </div>
+            <div id="einstellungenNavUnter" style="<?= $aufEinstellungenSeite ? '' : 'display:none;' ?>">
+                <a href="flags_verwalten.php" class="<?= basename($_SERVER['PHP_SELF']) === 'flags_verwalten.php' ? 'active' : '' ?>" style="padding-left:32px;">Flags verwalten</a>
+            </div>
+        </div>
         <?php /* Menüpunkt "Anmeldeprotokoll" bewusst ausgeblendet, bis geklärt ist,
                  ob das jemand sehen soll. Seite selbst bleibt admin-only unter
                  anmeldeprotokoll.php erreichbar, nur der Link fehlt hier. */ ?>

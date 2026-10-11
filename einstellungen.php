@@ -55,7 +55,7 @@ $info = $stmtInfo->fetch();
 require __DIR__ . '/includes/header.php';
 ?>
 
-<h1 style="font-size:18px; margin-bottom:16px;">Grundeinstellungen</h1>
+<h1 style="font-size:18px; margin-bottom:16px;">Einstellungen</h1>
 
 <?php if ($erfolg): ?>
     <p style="color:#1fa855;"><?= htmlspecialchars($erfolg) ?></p>

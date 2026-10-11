@@ -17,7 +17,7 @@ require __DIR__ . '/includes/header.php';
     <p><a href="#auswertungen">Auswertung Flags</a></p>
     <p><a href="#bericht">Einsatzbericht</a></p>
     <p><a href="#benutzer">Benutzer &amp; Rollen</a></p>
-    <p><a href="#einstellungen">Grundeinstellungen &amp; Einsatz-Zugriff</a></p>
+    <p><a href="#einstellungen">Einstellungen &amp; Einsatz-Zugriff</a></p>
 </div>
 
 <div class="card-full" id="dashboard">
@@ -46,7 +46,7 @@ require __DIR__ . '/includes/header.php';
     <h2>Einsätze</h2>
     <p><strong>Anlegen:</strong> Name, Kürzel (wird beim Tippen des Namens automatisch mit Datum vorbefüllt), Ort (über Karte, Adresssuche oder Standort-Button setzbar) und Beginn sind Pflicht. Ein Klick auf die Karte trägt die Adresse automatisch ins Ortsfeld ein.</p>
     <p><strong>Status:</strong> aktiv → beendet → archiviert. Auf "beendet" setzen dürfen nur Admin/Chef des Stabes; dabei werden automatisch alle noch offenen Aufgaben des Einsatzes geschlossen und dokumentiert. Archivierte Einsätze bleiben in der Datenbank, sind aber nur mit Archiv-Berechtigung sichtbar.</p>
-    <p><strong>Sperren:</strong> Admin/Chef des Stabes können einen einzelnen Einsatz sperren und gezielt Benutzer dafür freigeben – siehe Abschnitt "Grundeinstellungen".</p>
+    <p><strong>Sperren:</strong> Admin/Chef des Stabes können einen einzelnen Einsatz sperren und gezielt Benutzer dafür freigeben – siehe Abschnitt "Einstellungen".</p>
 </div>
 
 <div class="card-full" id="fahrzeuge">
@@ -65,7 +65,7 @@ require __DIR__ . '/includes/header.php';
 <div class="card-full" id="auswertungen">
     <h2>Auswertung Flags</h2>
     <p>Zeigt alle Tagebucheinträge über sämtliche Einsätze, filterbar nach den gesetzten Flags. Mehrere Flags gleichzeitig ausgewählt zeigen alle Einträge, die <strong>mindestens eines</strong> davon haben. Export als CSV oder als druckoptimierte Ansicht (über den Browser-Druckdialog als PDF speicherbar).</p>
-    <p><strong>Flags verwalten</strong> (nur Admin): Flags anlegen, umbenennen, sortieren und deaktivieren. Deaktivierte Flags sind bei neuen Einträgen nicht mehr wählbar, bleiben aber bei bestehenden Einträgen und in der Auswertung erhalten. Löschen geht nur bei Flags, die noch nie verwendet wurden. Das Flag „Personal“ (⚙️ System) setzt das Programm automatisch – es kann umbenannt, aber nicht gelöscht werden.</p>
+    <p><strong>Flags verwalten</strong> (im Menü unter „Einstellungen“, nur Admin): Flags anlegen, umbenennen, sortieren und deaktivieren. Deaktivierte Flags sind bei neuen Einträgen nicht mehr wählbar, bleiben aber bei bestehenden Einträgen und in der Auswertung erhalten. Löschen geht nur bei Flags, die noch nie verwendet wurden. Das Flag „Personal“ (⚙️ System) setzt das Programm automatisch – es kann umbenannt, aber nicht gelöscht werden.</p>
 </div>
 
 <div class="card-full" id="bericht">
@@ -79,11 +79,11 @@ require __DIR__ . '/includes/header.php';
 </div>
 
 <div class="card-full" id="einstellungen">
-    <h2>Grundeinstellungen &amp; Einsatz-Zugriff</h2>
+    <h2>Einstellungen &amp; Einsatz-Zugriff</h2>
     <p>Standardmäßig sieht und bearbeitet jeder Benutzer alle aktiven Einsätze. Für Ausnahmefälle (z. B. besonders sensible Einsätze) gibt es drei Stellschrauben, die sich ergänzen:</p>
     <p><strong>1. Einzelnen Einsatz sperren</strong> (in "Einsatz bearbeiten", nur Admin/Chef des Stabes): Danach haben nur noch Admin, Chef des Stabes und dort einzeln ausgewählte Benutzer Zugriff.</p>
     <p><strong>2. Globaler Einsatz-Zugriff</strong> (in der Benutzerverwaltung, je Benutzer): Dieser Benutzer sieht/bearbeitet dann immer alle Einsätze, auch gesperrte – unabhängig von einer einzelnen Zuweisung.</p>
-    <p><strong>3. Globaler Master-Schalter</strong> ("Grundeinstellungen" im Menü, nur Admin): Sperrt auf einen Schlag <strong>alle</strong> Einsätze gleichzeitig, so als wäre bei jedem einzeln der Schalter aktiviert worden.</p>
+    <p><strong>3. Globaler Master-Schalter</strong> ("Einstellungen" im Menü, nur Admin): Sperrt auf einen Schlag <strong>alle</strong> Einsätze gleichzeitig, so als wäre bei jedem einzeln der Schalter aktiviert worden.</p>
 </div>
 
 <?php require __DIR__ . '/includes/footer.php'; ?>

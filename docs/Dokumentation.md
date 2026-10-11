@@ -98,7 +98,7 @@ Tabellen mit Aufgaben-Bezug aktualisieren sich automatisch alle 20 Sekunden per 
 
 Unter dem Menüpunkt Dashboard gibt es Infoscreens für große Bildschirme (Vollbild, Neuladen alle 20 Sekunden): Tagebuch, offene Aufgaben und offene Aufgaben BAZ. Der BAZ-Infoscreen ist `infoscreen_aufgaben.php?sachgebiet=BAZ`; über den Parameter `sachgebiet` lässt sich der Aufgaben-Infoscreen auf jedes Sachgebiets-Kürzel filtern.
 
-Der Aufgaben-Infoscreen kann ohne Anmeldung direkt aufgerufen werden, wenn die IP-Adresse des Aufrufers unter Grundeinstellungen → „Infoscreen ohne Anmeldung“ freigegeben ist (Einstellung `infoscreen_freigabe_ips`; einzelne IPv4/IPv6-Adressen oder IPv4-CIDR /8–/32). Geprüft wird nur `REMOTE_ADDR`, also die Adresse, die der Server vom Aufrufer sieht: Steht der Server im selben internen Netz, ist das die interne IP des Infoscreen-PCs (z. B. 192.168.1.50, im Router fest reservieren); bei einem Server im Internet nur die öffentliche Adresse des ganzen Anschlusses. Ohne Anmeldung zeigt er nur nicht gesperrte, nicht archivierte Einsätze und nichts, solange „Alle Einsätze sperren“ aktiv ist.
+Der Aufgaben-Infoscreen kann ohne Anmeldung direkt aufgerufen werden, wenn die IP-Adresse des Aufrufers unter Einstellungen → „Infoscreen ohne Anmeldung“ freigegeben ist (Einstellung `infoscreen_freigabe_ips`; einzelne IPv4/IPv6-Adressen oder IPv4-CIDR /8–/32). Geprüft wird nur `REMOTE_ADDR`, also die Adresse, die der Server vom Aufrufer sieht: Steht der Server im selben internen Netz, ist das die interne IP des Infoscreen-PCs (z. B. 192.168.1.50, im Router fest reservieren); bei einem Server im Internet nur die öffentliche Adresse des ganzen Anschlusses. Ohne Anmeldung zeigt er nur nicht gesperrte, nicht archivierte Einsätze und nichts, solange „Alle Einsätze sperren“ aktiv ist.
 
 ### 6.3 Einsätze (`einsaetze.php`, `einsatz_bearbeiten.php`)
 Anlegen/Bearbeiten mit Leaflet-Karte: Adresssuche, Klick auf Karte oder Marker-Verschieben setzt Koordinaten *und* schreibt die Adresse per Rückwärts-Geocoding zurück ins Ortsfeld. Kürzel wird beim Tippen des Namens live vorbelegt (`JJJJMMDD-Name`). Status aktiv/beendet/archiviert; das Setzen auf "beendet" ist Admin/CdS vorbehalten und schließt automatisch alle offenen Aufgaben des Einsatzes (mit Tagebuch-Dokumentation und Statusverlauf-Eintrag).
@@ -124,7 +124,7 @@ Admin-only. Personen (bestehend oder per Schnellanlage neu) einem Einsatz zuweis
 ### 6.8 Auswertung Flags (`auswertungen.php`, `auswertung_export.php`, `auswertung_export_pdf.php`)
 Einsatzübergreifende Auswertung aller Tagebucheinträge nach Flags, mit additiver Mehrfachauswahl (mehrere Flags = Vereinigungsmenge). Export als CSV oder als druckoptimierte Querformat-Ansicht (Browser-Druckdialog → "Als PDF speichern", da eine serverseitige PDF-Bibliothek auf dem Hosting nicht ohne Weiteres verfügbar ist).
 
-**Flags verwalten** (`flags_verwalten.php`, admin-only): Flags (`tagebuch_flag`) anlegen, umbenennen, sortieren (`reihenfolge`), aktivieren/deaktivieren (`aktiv`). Deaktivierte Flags sind bei neuen Einträgen nicht wählbar, bleiben aber bei bestehenden Einträgen, in `eintrag_bearbeiten.php` (als „inaktiv“) und in der Auswertung sichtbar. Löschen nur bei nie verwendeten Flags, damit das Tagebuch lückenlos bleibt. Flags, die das Programm selbst setzt, haben einen `systemschluessel` (derzeit `personal`) und werden darüber statt über den Namen gefunden (`systemFlagId()` in `includes/flags.php`) – umbenennbar, nicht löschbar. Flags werden zentral über `ladeFlags()` geladen. `setup.php` legt die Standard-Flags nur bei leerer Tabelle an.
+**Flags verwalten** (`flags_verwalten.php`, admin-only, im Menü unter „Einstellungen“): Flags (`tagebuch_flag`) anlegen, umbenennen, sortieren (`reihenfolge`), aktivieren/deaktivieren (`aktiv`). Deaktivierte Flags sind bei neuen Einträgen nicht wählbar, bleiben aber bei bestehenden Einträgen, in `eintrag_bearbeiten.php` (als „inaktiv“) und in der Auswertung sichtbar. Löschen nur bei nie verwendeten Flags, damit das Tagebuch lückenlos bleibt. Flags, die das Programm selbst setzt, haben einen `systemschluessel` (derzeit `personal`) und werden darüber statt über den Namen gefunden (`systemFlagId()` in `includes/flags.php`) – umbenennbar, nicht löschbar. Flags werden zentral über `ladeFlags()` geladen. `setup.php` legt die Standard-Flags nur bei leerer Tabelle an.
 
 ### 6.9 Einsatzbericht (`einsatzbericht.php`)
 Druckoptimiertes Einzeldokument je Einsatz (Kopfdaten, alle Tagebucheinträge **chronologisch nach taktischer Uhrzeit**, ausgelöste Aufgaben direkt beim jeweiligen Eintrag). Bewusst anders sortiert als die interaktiven Ansichten (siehe 7.2), da ein offizielles Dokument die taktische Zeitfolge abbilden soll.
@@ -184,6 +184,8 @@ Fahrzeuge & Einheiten  ▸
   ├─ Eigenschaften definieren
   └─ Bereitstellungsräume
 Benutzer & Rollen        (nur Admin)
+Einstellungen  ▸         (nur Admin)
+  └─ Flags verwalten
 ```
 
 ---
