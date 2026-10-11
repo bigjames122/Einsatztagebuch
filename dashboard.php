@@ -333,7 +333,7 @@ function renderMeineAufgabenZeilen($meineOffenenAufgaben) {
             $zeilenzaehler++;
             ?>
             <tr class="meine-aufgabe-zeile klickbare-zeile<?= $zebraKlasse ?>" data-href="aufgabe_bearbeiten.php?id=<?= $a['id'] ?>" style="border-bottom:1px solid #f0f0f0; cursor:pointer;<?= $istUeberfaellig ? ' background:#fdecea;' : '' ?>">
-                <td style="padding:8px; white-space:nowrap;"><?= einsatzKuerzelHtml($a['einsatz_kuerzel']) ?></td>
+                <td style="padding:8px; white-space:nowrap;"<?= einsatzKuerzelAttribute($a['einsatz_kuerzel']) ?>><?= einsatzKuerzelHtml($a['einsatz_kuerzel']) ?></td>
                 <td style="padding:8px; max-width:360px;"><?= htmlspecialchars($a['beschreibung']) ?></td>
                 <td style="padding:8px; white-space:nowrap;"><?= htmlspecialchars($a['stabsfunktion_kuerzel'] ?? '–') ?></td>
                 <td style="padding:8px; white-space:nowrap;<?= $a['prioritaet'] === 'hoch' ? ' color:#8b0000; font-weight:bold;' : '' ?>"><?= htmlspecialchars($a['prioritaet']) ?></td>
@@ -369,7 +369,7 @@ function renderLetzteEintraegeZeilen($letzteEintraege, $eintragIdsMitOffenerAufg
                 <td class="klickbare-zelle" data-href="eintrag_bearbeiten.php?id=<?= $le['id'] ?>" style="padding:8px; white-space:nowrap; cursor:pointer;"><?= htmlspecialchars($le['von']) ?></td>
                 <td class="klickbare-zelle" data-href="eintrag_bearbeiten.php?id=<?= $le['id'] ?>" style="padding:8px; white-space:nowrap; cursor:pointer;"><?= htmlspecialchars($le['an']) ?></td>
                 <td class="klickbare-zelle" data-href="eintrag_bearbeiten.php?id=<?= $le['id'] ?>" style="padding:8px; cursor:pointer;" data-filtertext="<?= htmlspecialchars($le['inhalt']) ?>"><?= htmlspecialchars(mb_strimwidth($le['inhalt'], 0, 120, '…')) ?></td>
-                <td class="klickbare-zelle" data-href="eintrag_bearbeiten.php?id=<?= $le['id'] ?>" style="padding:8px; white-space:nowrap; cursor:pointer;"><?= einsatzKuerzelHtml($le['einsatz_kuerzel']) ?></td>
+                <td class="klickbare-zelle" data-href="eintrag_bearbeiten.php?id=<?= $le['id'] ?>" style="padding:8px; white-space:nowrap; cursor:pointer;"<?= einsatzKuerzelAttribute($le['einsatz_kuerzel']) ?>><?= einsatzKuerzelHtml($le['einsatz_kuerzel']) ?></td>
                 <?php if (darfAufgabeNachtraeglichErstellen()): ?>
                     <td style="padding:8px; white-space:nowrap;">
                         <a href="aufgabe_aus_eintrag.php?eintrag_id=<?= $le['id'] ?>" class="icon-btn" title="Aufgabe aus diesem Eintrag erstellen">➡️</a>

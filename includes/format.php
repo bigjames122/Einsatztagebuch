@@ -53,17 +53,23 @@ function datumZeitHtml(?string $ts, bool $heuteNurZeit = false, bool $mitSekunde
 
 /**
  * Einsatz-Kürzel für Tabellen (bereits escaped): Beginnt es mit einem gültigen Datum
- * JJJJMMTT (Regelfall "20261011-Hochwasser"), wird nach dem Datum umgebrochen:
- * "20261011-" / "Hochwasser". Der Textinhalt bleibt dabei unverändert (nur <br>),
- * damit Filter und Sortierung weiter funktionieren.
+ * JJJJMMTT (Regelfall "20260919-Test1"), wird nach dem Datum umgebrochen und ein
+ * Trennzeichen (- _ . /) samt Leerzeichen entfernt: "20260919" / "Test1".
+ * Filter/Sortierung brauchen dann den vollen Kürzel -> einsatzKuerzelAttribute() an der Zelle.
  */
 function einsatzKuerzelHtml(?string $kuerzel): string {
     $kuerzel = (string) $kuerzel;
-    if (preg_match('/^(\d{4})(\d{2})(\d{2})([-_.\/ ]?)(.+)$/u', $kuerzel, $m)
+    if (preg_match('/^(\d{4})(\d{2})(\d{2})\s*[-_.\/]?\s*([^-_.\/\s].*)$/u', $kuerzel, $m)
         && checkdate((int) $m[2], (int) $m[3], (int) $m[1])) {
-        return htmlspecialchars($m[1] . $m[2] . $m[3] . $m[4]) . '<br>' . htmlspecialchars($m[5]);
+        return htmlspecialchars($m[1] . $m[2] . $m[3]) . '<br>' . htmlspecialchars($m[4]);
     }
     return htmlspecialchars($kuerzel);
+}
+
+/** Sortier- und Filterwert (voller Kürzel) für eine Zelle mit einsatzKuerzelHtml(). Bereits escaped. */
+function einsatzKuerzelAttribute(?string $kuerzel): string {
+    $k = htmlspecialchars((string) $kuerzel);
+    return ' data-sort="' . $k . '" data-filtertext="' . $k . '"';
 }
 
 /**

@@ -149,7 +149,7 @@ if (!isset($eintraege)) {
                 <td><?= htmlspecialchars($e['an']) ?></td>
                 <td><?= nl2br(htmlspecialchars($e['inhalt'])) ?></td>
                 <td><?= htmlspecialchars($e['flag_namen'] ?? '') ?></td>
-                <td><?= einsatzKuerzelHtml($e['einsatz_kuerzel']) ?></td>
+                <td<?= einsatzKuerzelAttribute($e['einsatz_kuerzel']) ?>><?= einsatzKuerzelHtml($e['einsatz_kuerzel']) ?></td>
             </tr>
         <?php endforeach; ?>
         <?php if (empty($eintraege)): ?>

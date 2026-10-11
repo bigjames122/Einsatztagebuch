@@ -123,7 +123,7 @@ if (!isset($eintraege)) {
                     <td class="von-an"><?= htmlspecialchars($e['von']) ?></td>
                     <td class="von-an"><?= htmlspecialchars($e['an']) ?></td>
                     <td><?= nl2br(htmlspecialchars($e['inhalt'])) ?></td>
-                    <td class="einsatz"><?= einsatzKuerzelHtml($e['einsatz_kuerzel']) ?></td>
+                    <td class="einsatz"<?= einsatzKuerzelAttribute($e['einsatz_kuerzel']) ?>><?= einsatzKuerzelHtml($e['einsatz_kuerzel']) ?></td>
                 </tr>
             <?php endforeach; ?>
         </tbody>
