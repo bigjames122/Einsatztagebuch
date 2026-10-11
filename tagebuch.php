@@ -51,8 +51,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($zeitstempel === '' || $von === '' || $an === '' || $inhalt === '') {
         $fehler = 'Wann, Von, An und der Text sind erforderlich.';
-    } elseif ($aufgabeGenerieren && $aufgabeBeschreibung === '') {
-        $fehler = 'Für die Aufgabe wird eine Beschreibung benötigt.';
     } else {
         $pdo->prepare(
             "INSERT INTO tagebucheintrag (einsatz_id, zeitstempel, ersteller_id, von, an, inhalt)
@@ -66,24 +64,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         if ($aufgabeGenerieren) {
-            $pdo->prepare(
-                "INSERT INTO aufgabe (einsatz_id, ursprung_eintrag_id, beschreibung, stabsfunktion_id, prioritaet, frist)
-                 VALUES (?, ?, ?, ?, ?, ?)"
-            )->execute([$einsatzId, $eintragId, $aufgabeBeschreibung, $aufgabeStabsfunktion, $aufgabePrioritaet, $aufgabeFrist]);
-
-            // Dokumentations-Eintrag im Tagebuch: Von CdS, An = zuständiges Sachgebiet
-            $sachgebietKuerzel = '–';
-            foreach ($stabsfunktionen as $sf) {
-                if ((int) $sf['id'] === $aufgabeStabsfunktion) {
-                    $sachgebietKuerzel = $sf['kuerzel'];
-                    break;
-                }
-            }
-            $ursprungNummer = laufendeNummerTagebucheintrag($pdo, $einsatzId, $zeitstempel, $eintragId);
-            $pdo->prepare(
-                "INSERT INTO tagebucheintrag (einsatz_id, zeitstempel, ersteller_id, von, an, inhalt)
-                 VALUES (?, NOW(), ?, 'ETB', ?, ?)"
-            )->execute([$einsatzId, $_SESSION['benutzer_id'], $sachgebietKuerzel, "Aufgabe zum Eintrag #{$ursprungNummer}: {$aufgabeBeschreibung}"]);
+            aufgabeAusEintragAnlegen(
+                $pdo,
+                ['id' => $eintragId, 'einsatz_id' => $einsatzId, 'zeitstempel' => $zeitstempel, 'inhalt' => $inhalt],
+                $aufgabeBeschreibung, $aufgabeStabsfunktion, $aufgabePrioritaet, $aufgabeFrist, (int) $_SESSION['benutzer_id']
+            );
         }
 
         $erfolg = 'Eintrag wurde gespeichert.' . ($aufgabeGenerieren ? ' Aufgabe wurde angelegt.' : '');
@@ -241,7 +226,7 @@ require __DIR__ . '/includes/header.php';
 
         <div id="aufgabeFelder" style="display:none; margin-bottom:16px; padding:12px; background:#f9f9f9; border-radius:4px;">
             <div style="margin-bottom:12px;">
-                <label class="sub">Aufgabenbeschreibung</label>
+                <label class="sub">Aufgabentext (optional – wird im Tagebuch an den Eintrag angehängt)</label>
                 <textarea name="aufgabe_beschreibung" rows="2"
                           style="width:100%; padding:10px; border:1px solid #ccc; border-radius:4px; font-family:inherit;"><?= htmlspecialchars($_POST['aufgabe_beschreibung'] ?? '') ?></textarea>
             </div>

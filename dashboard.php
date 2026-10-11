@@ -34,8 +34,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['aktion'] ?? '') === 'neuer
         $neuerEintragFehler = 'Kein Zugriff auf den gewählten Einsatz.';
     } elseif ($formZeitstempel === '' || $formVon === '' || $formAn === '' || $formInhalt === '') {
         $neuerEintragFehler = 'Einsatz, Wann, Von, An und der Text sind erforderlich.';
-    } elseif ($formAufgabeGenerieren && $formAufgabeBeschreibung === '') {
-        $neuerEintragFehler = 'Für die Aufgabe wird eine Beschreibung benötigt.';
     } else {
         $pdo->prepare(
             "INSERT INTO tagebucheintrag (einsatz_id, zeitstempel, ersteller_id, von, an, inhalt)
@@ -49,25 +47,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['aktion'] ?? '') === 'neuer
         }
 
         if ($formAufgabeGenerieren) {
-            $pdo->prepare(
-                "INSERT INTO aufgabe (einsatz_id, ursprung_eintrag_id, beschreibung, stabsfunktion_id, prioritaet, frist)
-                 VALUES (?, ?, ?, ?, ?, ?)"
-            )->execute([$formEinsatzId, $neuerEintragId, $formAufgabeBeschreibung, $formAufgabeStabsfunktion, $formAufgabePrioritaet, $formAufgabeFrist]);
-
-            $sachgebietKuerzelForm = '–';
-            if ($formAufgabeStabsfunktion) {
-                $stmtSfForm = $pdo->prepare("SELECT kuerzel FROM stabsfunktion WHERE id = ?");
-                $stmtSfForm->execute([$formAufgabeStabsfunktion]);
-                $sfRowForm = $stmtSfForm->fetch();
-                if ($sfRowForm) {
-                    $sachgebietKuerzelForm = $sfRowForm['kuerzel'];
-                }
-            }
-
-            $pdo->prepare(
-                "INSERT INTO tagebucheintrag (einsatz_id, zeitstempel, ersteller_id, von, an, inhalt)
-                 VALUES (?, NOW(), ?, 'ETB', ?, ?)"
-            )->execute([$formEinsatzId, $_SESSION['benutzer_id'], $sachgebietKuerzelForm, 'Aufgabe: ' . $formAufgabeBeschreibung]);
+            aufgabeAusEintragAnlegen(
+                $pdo,
+                ['id' => $neuerEintragId, 'einsatz_id' => $formEinsatzId, 'zeitstempel' => $formZeitstempel, 'inhalt' => $formInhalt],
+                $formAufgabeBeschreibung, $formAufgabeStabsfunktion, $formAufgabePrioritaet, $formAufgabeFrist, (int) $_SESSION['benutzer_id']
+            );
         }
 
         header('Location: dashboard.php');
@@ -660,7 +644,7 @@ require __DIR__ . '/includes/header.php';
 
             <div id="dashAufgabeFelder" style="display:none; margin-bottom:16px; padding:12px; background:#f9f9f9; border-radius:4px;">
                 <div style="margin-bottom:12px;">
-                    <label class="sub">Aufgabenbeschreibung</label>
+                    <label class="sub">Aufgabentext (optional – wird im Tagebuch an den Eintrag angehängt)</label>
                     <textarea name="aufgabe_beschreibung" rows="2"
                               style="width:100%; padding:10px; border:1px solid #ccc; border-radius:4px; font-family:inherit;"><?= htmlspecialchars($_POST['aufgabe_beschreibung'] ?? '') ?></textarea>
                 </div>

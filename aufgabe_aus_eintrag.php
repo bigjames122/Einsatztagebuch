@@ -65,31 +65,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $prioritaet    = $_POST['prioritaet'] ?? 'normal';
     $frist         = ($_POST['frist'] ?? '') !== '' ? $_POST['frist'] : null;
 
-    if ($beschreibung === '') {
-        $fehler = 'Bitte eine Beschreibung für die Aufgabe angeben.';
-    } else {
-        $pdo->prepare(
-            "INSERT INTO aufgabe (einsatz_id, ursprung_eintrag_id, beschreibung, stabsfunktion_id, prioritaet, frist)
-             VALUES (?, ?, ?, ?, ?, ?)"
-        )->execute([$eintrag['einsatz_id'], $eintragId, $beschreibung, $stabsfunktion, $prioritaet, $frist]);
+    aufgabeAusEintragAnlegen(
+        $pdo,
+        ['id' => $eintragId, 'einsatz_id' => $eintrag['einsatz_id'], 'zeitstempel' => $eintrag['zeitstempel'], 'inhalt' => $eintrag['inhalt']],
+        $beschreibung, $stabsfunktion, $prioritaet, $frist, (int) $_SESSION['benutzer_id']
+    );
 
-        // Dokumentations-Eintrag im Tagebuch: Von CdS, An = zuständiges Sachgebiet
-        $sachgebietKuerzel = '–';
-        foreach ($stabsfunktionen as $sf) {
-            if ((int) $sf['id'] === $stabsfunktion) {
-                $sachgebietKuerzel = $sf['kuerzel'];
-                break;
-            }
-        }
-        $ursprungNummer = laufendeNummerTagebucheintrag($pdo, $eintrag['einsatz_id'], $eintrag['zeitstempel'], $eintragId);
-        $pdo->prepare(
-            "INSERT INTO tagebucheintrag (einsatz_id, zeitstempel, ersteller_id, von, an, inhalt)
-             VALUES (?, NOW(), ?, 'ETB', ?, ?)"
-        )->execute([$eintrag['einsatz_id'], $_SESSION['benutzer_id'], $sachgebietKuerzel, "Aufgabe zum Eintrag #{$ursprungNummer}: {$beschreibung}"]);
-
-        header('Location: tagebuch.php?einsatz_id=' . $eintrag['einsatz_id'] . '#eintrag-' . $eintragId);
-        exit;
-    }
+    header('Location: tagebuch.php?einsatz_id=' . $eintrag['einsatz_id'] . '#eintrag-' . $eintragId);
+    exit;
 }
 
 require __DIR__ . '/includes/header.php';
@@ -114,9 +97,9 @@ require __DIR__ . '/includes/header.php';
         <input type="hidden" name="eintrag_id" value="<?= $eintragId ?>">
 
         <div style="margin-bottom:12px;">
-            <label class="sub">Aufgabenbeschreibung</label>
-            <textarea name="beschreibung" required rows="3"
-                      style="width:100%; padding:10px; border:1px solid #ccc; border-radius:4px; font-family:inherit;"><?= htmlspecialchars($_POST['beschreibung'] ?? $eintrag['inhalt']) ?></textarea>
+            <label class="sub">Aufgabentext (optional – wird im Tagebuch an den Eintrag angehängt)</label>
+            <textarea name="beschreibung" rows="3"
+                      style="width:100%; padding:10px; border:1px solid #ccc; border-radius:4px; font-family:inherit;"><?= htmlspecialchars($_POST['beschreibung'] ?? '') ?></textarea>
         </div>
 
         <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:16px;">

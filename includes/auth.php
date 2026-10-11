@@ -3,6 +3,7 @@
 require_once __DIR__ . '/../db.php';
 require_once __DIR__ . '/format.php';
 require_once __DIR__ . '/flags.php';
+require_once __DIR__ . '/aufgaben.php';
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();

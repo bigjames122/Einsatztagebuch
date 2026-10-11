@@ -37,7 +37,7 @@ require __DIR__ . '/includes/header.php';
 
 <div class="card-full" id="aufgaben">
     <h2>Aufgaben</h2>
-    <p><strong>Erstellen:</strong> Aufgaben entstehen entweder direkt beim Anlegen eines Tagebucheintrags ("Aufgabe generieren") oder nachträglich aus einem bestehenden Eintrag heraus (➡️-Icon, nur Admin/Chef des Stabes). Beides erzeugt automatisch einen dokumentierenden Tagebucheintrag.</p>
+    <p><strong>Erstellen:</strong> Aufgaben entstehen entweder direkt beim Anlegen eines Tagebucheintrags ("Aufgabe generieren") oder nachträglich aus einem bestehenden Eintrag heraus (➡️-Icon, nur Admin/Chef des Stabes). Beides erzeugt automatisch einen dokumentierenden Tagebucheintrag „Aufgabe zu #Nr: &lt;Text des Eintrags&gt;“. Der Aufgabentext ist optional – wird einer eingegeben, wird er mit „→“ angehängt. Ohne Aufgabentext übernimmt die Aufgabe den Text des Eintrags.</p>
     <p><strong>Bearbeiten:</strong> Auf der Aufgaben-Detailseite trägst du einen Verlaufskommentar ein und kannst den Status ändern. Setzt du den Status auf "erledigt" ohne eigenen Kommentar, wird automatisch ein Standardtext samt Tagebucheintrag erzeugt.</p>
     <p><strong>Ansichten:</strong> "Mir zugewiesen" zeigt Aufgaben deiner eigenen Sachgebiete, "Offene" alle noch offenen, "Alle" wirklich alle. Aufgaben mit hoher Priorität oder überfälliger Frist sind farblich hervorgehoben.</p>
 </div>
