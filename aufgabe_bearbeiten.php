@@ -173,7 +173,7 @@ require __DIR__ . '/includes/header.php';
         <div style="margin-bottom:12px;">
             <label class="sub">Neuer Eintrag</label>
             <textarea name="kommentar" rows="3"
-                      placeholder="Optional, außer bei Status „erledigt" – dann wird automatisch ein Tagebucheintrag erzeugt."
+                      placeholder="Pflichtfeld – außer bei Status „erledigt“: dann wird ohne Text automatisch ein Tagebucheintrag erzeugt."
                       style="width:100%; padding:10px; border:1px solid #ccc; border-radius:4px; font-family:inherit;"><?= htmlspecialchars($_POST['kommentar'] ?? '') ?></textarea>
         </div>
 
