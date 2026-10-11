@@ -125,7 +125,7 @@ Gespeichert wird reiner Text. Erst bei der Anzeige macht `tagebuchInhaltHtml()` 
 
 ### 6.6 Fahrzeuge & Einheiten (`fahrzeuge.php`, `fahrzeuge_verwalten.php`, `fahrzeug_eigenschaften.php`, `fahrzeug_bearbeiten.php`, `bereitstellungsraeume.php`, `einsatz_fahrzeug_bearbeiten.php`)
 Ausklappbares Menü mit drei Teilen:
-- **Fahrzeuge & Einheiten** – Einheit einem Einsatz zuweisen (bestehende wählen oder neu anlegen), Mannschaftsstand/Ausstattung erfassen, Liste der zugewiesenen Einheiten mit Summenzeile, "einrücken"/"verschieben" (Verschieben hängt dieselbe Zuweisung nur auf einen anderen Einsatz um), Button "ETB eintragen" für einen Mannschaftsstand-Snapshot im Tagebuch
+- **Fahrzeuge & Einheiten** – Einheit einem Einsatz zuweisen (bestehende wählen oder neu anlegen), Mannschaftsstand/Ausstattung erfassen, Liste der zugewiesenen Einheiten mit Summenzeile, "einrücken"/"verschieben" (Verschieben hängt dieselbe Zuweisung nur auf einen anderen Einsatz um), Button "ETB eintragen" für einen Snapshot der Summenzeile im Tagebuch (`Mannschaftsstand aktuell: 5 (2 Einheiten eingetroffen)` / `Ausstattung: 100 L Wasser, 2 Träger ATS, 1 Kran`, Flag „Personal“). Summenzeile und Tagebuchtext kommen aus derselben Berechnung (`einsatzStaerke()` / `staerkeTagebuchText()` in `includes/fahrzeuge.php`): nur eingetroffene Einheiten, Zahl-Eigenschaften summiert mit Einheit, Ja/Nein-Eigenschaften als Anzahl, Werte 0 entfallen
 - **Einheiten verwalten** – Stammdaten (Kürzel) anlegen/(de)aktivieren – Ansicht für alle, Bearbeiten admin-only
 - **Eigenschaften definieren** – erweiterbare Ausstattungsmerkmale anlegen, umbenennen, Einheit festlegen, sortieren, löschen (admin-only)
 - **Bereitstellungsräume** (eigener Menüpunkt) – dauerhafte, einsatzunabhängige Vorhalteorte für Fahrzeuge; Verwaltung inkl. Löschen (admin-only, macht gebuchte Einheiten automatisch wieder frei) für alle sichtbar
@@ -165,7 +165,7 @@ Folgende Aktionen erzeugen automatisch einen Tagebucheintrag mit `Von: ETB`:
 - Aufgabe erledigt ("Aufgabe #N erledigt (Kommentar): …")
 - Einsatz beendet → offene Aufgaben automatisch erledigt ("Aufgabe #N erledigt (automatisch, Einsatz beendet): …")
 - Personal eingetroffen/eingerückt (Flag "Personal", `An: S1`)
-- Mannschaftsstand-Snapshot ("ETB eintragen"-Button bei Fahrzeugen)
+- Mannschaftsstand und Ausstattung ("ETB eintragen"-Button bei Fahrzeugen)
 
 ### 7.4 Zugriffsschutz
 Seiten unterscheiden zwischen "für alle sichtbar, Mutation admin-only" (z. B. Bereitstellungsräume, Einheiten verwalten, Eigenschaften definieren) und vollständig admin-only (z. B. Personal-Bestand, Benutzerverwaltung). Serverseitig wird das konsequent über `isAdmin()`-Prüfungen am jeweiligen POST-Handler abgesichert, nicht nur durch Ausblenden der Buttons im UI.

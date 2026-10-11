@@ -184,14 +184,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $istBr = (bool) $stmtCheckBr->fetchColumn();
 
         if (!$istBr && darfEinsatz($pdo, $einsatzIds, $einsatzId)) {
-            $stmtSumme = $pdo->prepare(
-                "SELECT COUNT(*) AS anzahl, COALESCE(SUM(gesamtmannschaft), 0) AS mannschaft
-                 FROM einsatz_fahrzeug WHERE einsatz_id = ? AND status = 'angerueckt'"
-            );
-            $stmtSumme->execute([$einsatzId]);
-            $summeRow = $stmtSumme->fetch();
-
-            $text = "Mannschaftsstand aktuell: {$summeRow['mannschaft']} ({$summeRow['anzahl']} Einheiten eingetroffen).";
+            // Gleiche Berechnung wie die Summenzeile - Tagebuch und Anzeige stimmen immer überein
+            $text = staerkeTagebuchText(einsatzStaerke($pdo, $einsatzId));
 
             $pdo->prepare(
                 "INSERT INTO tagebucheintrag (einsatz_id, zeitstempel, ersteller_id, von, an, inhalt)
@@ -307,30 +301,7 @@ if ($einsatz) {
     }
 
     // Summen ausschließlich über aktuell eingetroffene (nicht eingerückte) Einheiten
-    $summeMannschaft = 0;
-    $summeAnzahlEinheiten = 0;
-    $summeEigenschaftZahl = [];
-    $summeEigenschaftJaNein = [];
-    foreach ($zuweisungenListe as $z) {
-        if ($z['status'] !== 'angerueckt') {
-            continue;
-        }
-        $summeAnzahlEinheiten++;
-        $summeMannschaft += (int) ($z['gesamtmannschaft'] ?? 0);
-        foreach ($eigenschaftenListe as $eig) {
-            $wert = $werteJeZuweisung[$z['id']][$eig['id']] ?? null;
-            if ($wert === null || $wert === '') {
-                continue;
-            }
-            if ($eig['typ'] === 'ja_nein') {
-                if ($wert === '1') {
-                    $summeEigenschaftJaNein[$eig['id']] = ($summeEigenschaftJaNein[$eig['id']] ?? 0) + 1;
-                }
-            } else {
-                $summeEigenschaftZahl[$eig['id']] = ($summeEigenschaftZahl[$eig['id']] ?? 0) + (int) $wert;
-            }
-        }
-    }
+    $staerke = einsatzStaerke($pdo, $einsatzId);
 
     // Andere Ziele fürs Verschieben-Dropdown (Einsätze + Bereitstellungsräume, außer dem aktuellen)
     $andereEinsaetzeListe = array_filter($zieleListe, function ($ei) use ($einsatzId) {
@@ -481,13 +452,13 @@ require __DIR__ . '/includes/header.php';
         <h2>Zugewiesene Einheiten – <?= htmlspecialchars($einsatz['kuerzel']) ?></h2>
 
         <div style="display:flex; flex-wrap:wrap; align-items:center; gap:20px; padding:12px; background:#f9f9f9; border-radius:4px; margin-bottom:12px; font-size:14px;">
-            <div><strong><?= $summeAnzahlEinheiten ?></strong> <span class="sub">Einheiten eingetroffen</span></div>
-            <div><strong><?= $summeMannschaft ?></strong> <span class="sub">Gesamtmannschaftsstand</span></div>
-            <?php foreach ($eigenschaftenListe as $eig): ?>
-                <?php if ($eig['typ'] === 'ja_nein' && !empty($summeEigenschaftJaNein[$eig['id']])): ?>
-                    <div><strong><?= $summeEigenschaftJaNein[$eig['id']] ?></strong> <span class="sub"><?= htmlspecialchars($eig['name']) ?></span></div>
-                <?php elseif ($eig['typ'] === 'zahl' && !empty($summeEigenschaftZahl[$eig['id']])): ?>
-                    <div><strong><?= number_format($summeEigenschaftZahl[$eig['id']], 0, ',', '.') ?><?= !empty($eig['einheit']) ? ' ' . htmlspecialchars($eig['einheit']) : '' ?></strong> <span class="sub"><?= htmlspecialchars($eig['name']) ?> gesamt</span></div>
+            <div><strong><?= $staerke['einheiten'] ?></strong> <span class="sub">Einheiten eingetroffen</span></div>
+            <div><strong><?= $staerke['mannschaft'] ?></strong> <span class="sub">Gesamtmannschaftsstand</span></div>
+            <?php foreach ($staerke['ausstattung'] as $posten): ?>
+                <?php if ($posten['typ'] === 'ja_nein'): ?>
+                    <div><strong><?= (int) $posten['wert'] ?></strong> <span class="sub"><?= htmlspecialchars($posten['name']) ?></span></div>
+                <?php else: ?>
+                    <div><strong><?= number_format($posten['wert'], 0, ',', '.') ?><?= $posten['einheit'] !== '' ? ' ' . htmlspecialchars($posten['einheit']) : '' ?></strong> <span class="sub"><?= htmlspecialchars($posten['name']) ?> gesamt</span></div>
                 <?php endif; ?>
             <?php endforeach; ?>
             <?php if (empty($einsatz['ist_bereitstellungsraum'])): ?>
