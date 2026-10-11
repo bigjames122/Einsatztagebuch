@@ -94,8 +94,8 @@ require __DIR__ . '/includes/header.php';
 <div class="card-full" style="max-width: 480px;">
     <h2>Infoscreen ohne Anmeldung</h2>
     <p class="sub" style="margin-bottom:12px;">
-        Von diesen IP-Adressen kann der Aufgaben-Infoscreen (auch die BAZ-Ansicht) ohne Anmeldung
-        aufgerufen werden, z. B. vom Infoscreen-PC in der BAZ. Eine Adresse pro Zeile,
+        Von diesen IP-Adressen kann der <strong>Infoscreen BAZ</strong> ohne Anmeldung aufgerufen werden,
+        z. B. vom Infoscreen-PC in der BAZ. Alle anderen Ansichten verlangen weiterhin die Anmeldung. Eine Adresse pro Zeile,
         z. B. <code>192.168.1.50</code>; Bereiche als <code>192.168.1.0/24</code>. Leer = Funktion aus.
     </p>
     <p class="sub" style="margin-bottom:12px;">
@@ -114,7 +114,7 @@ require __DIR__ . '/includes/header.php';
     </form>
     <?php if ($freigabeIps !== ''): ?>
         <p class="sub" style="margin-top:12px;">
-            Direktaufruf: <code>infoscreen_aufgaben.php?sachgebiet=BAZ</code> (bzw. ohne <code>?sachgebiet=…</code> für alle Aufgaben).
+            Direktaufruf: <code>infoscreen_aufgaben.php?sachgebiet=BAZ</code>
         </p>
     <?php endif; ?>
 </div>

@@ -3,18 +3,19 @@ require_once __DIR__ . '/includes/auth.php';
 
 $pdo = getDB();
 
-// Angemeldet: normale Zugriffsrechte. Nicht angemeldet: nur von freigegebenen
-// IP-Adressen (Einstellungen), sonst wie gewohnt zur Anmeldung.
+// Optionaler Filter auf ein Sachgebiet, z. B. infoscreen_aufgaben.php?sachgebiet=BAZ
+$sachgebietFilter = trim($_GET['sachgebiet'] ?? '');
+
+// Angemeldet: normale Zugriffsrechte. Nicht angemeldet: ausschließlich der
+// BAZ-Infoscreen und nur von freigegebenen IP-Adressen (Einstellungen) -
+// alle anderen Ansichten verlangen wie gewohnt die Anmeldung.
 if (!empty($_SESSION['benutzer_id'])) {
     $einsatzIds = zugreifbareEinsatzIds();
-} elseif (infoscreenOhneLoginErlaubt($pdo)) {
+} elseif ($sachgebietFilter === 'BAZ' && infoscreenOhneLoginErlaubt($pdo)) {
     $einsatzIds = infoscreenEinsatzIdsOhneLogin($pdo);
 } else {
     checkLogin();
 }
-
-// Optionaler Filter auf ein Sachgebiet, z. B. infoscreen_aufgaben.php?sachgebiet=BAZ
-$sachgebietFilter = trim($_GET['sachgebiet'] ?? '');
 
 $sql = "SELECT a.beschreibung, a.prioritaet, a.status, a.frist,
                e.kuerzel AS einsatz_kuerzel, sf.kuerzel AS stabsfunktion_kuerzel

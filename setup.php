@@ -318,7 +318,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$istAbschluss) {
                 kommentar TEXT,
                 geaendert_von INT,
                 FOREIGN KEY (aufgabe_id) REFERENCES aufgabe(id),
-                FOREIGN KEY (geaendert_von) REFERENCES person(id)
+                FOREIGN KEY (geaendert_von) REFERENCES benutzer(id)
             )",
             "CREATE INDEX idx_aufgabe_einsatz ON aufgabe(einsatz_id)",
             "CREATE INDEX idx_aufgabe_status ON aufgabe(status)",
@@ -360,6 +360,43 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$istAbschluss) {
                     $schemaFehler[] = substr(trim($sql), 0, 50) . '... : ' . $msg;
                 }
             }
+        }
+
+        // --- Migration: aufgabe_statusverlauf.geaendert_von verweist auf benutzer ---
+        // Ältere Installationen hatten hier einen Fremdschlüssel auf person(id), obwohl
+        // das Programm immer die Benutzer-ID speichert. Den alten Verweis entfernen und
+        // durch einen auf benutzer(id) ersetzen. Daten werden dabei nicht verändert.
+        try {
+            $fkAbfrage = $pdo->prepare(
+                "SELECT CONSTRAINT_NAME, REFERENCED_TABLE_NAME FROM information_schema.KEY_COLUMN_USAGE
+                 WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'aufgabe_statusverlauf'
+                   AND COLUMN_NAME = 'geaendert_von' AND REFERENCED_TABLE_NAME IS NOT NULL"
+            );
+            $fkAbfrage->execute();
+            $hatBenutzerFk = false;
+            foreach ($fkAbfrage->fetchAll() as $fk) {
+                if ($fk['REFERENCED_TABLE_NAME'] === 'person') {
+                    $pdo->exec("ALTER TABLE aufgabe_statusverlauf DROP FOREIGN KEY `" . str_replace('`', '', $fk['CONSTRAINT_NAME']) . "`");
+                } elseif ($fk['REFERENCED_TABLE_NAME'] === 'benutzer') {
+                    $hatBenutzerFk = true;
+                }
+            }
+            if (!$hatBenutzerFk) {
+                // Nur setzen, wenn alle vorhandenen Werte gültige Benutzer sind - sonst Hinweis statt Fehler
+                $ungueltig = (int) $pdo->query(
+                    "SELECT COUNT(*) FROM aufgabe_statusverlauf v
+                     LEFT JOIN benutzer b ON b.id = v.geaendert_von
+                     WHERE v.geaendert_von IS NOT NULL AND b.id IS NULL"
+                )->fetchColumn();
+                if ($ungueltig === 0) {
+                    $pdo->exec("ALTER TABLE aufgabe_statusverlauf ADD CONSTRAINT fk_statusverlauf_benutzer
+                                FOREIGN KEY (geaendert_von) REFERENCES benutzer(id)");
+                } else {
+                    $schemaFehler[] = "Aufgabenverlauf: {$ungueltig} Einträge verweisen auf keinen gültigen Benutzer – Fremdschlüssel auf benutzer wurde nicht gesetzt (Daten bleiben unverändert).";
+                }
+            }
+        } catch (PDOException $e) {
+            $schemaFehler[] = 'Migration Aufgabenverlauf: ' . $e->getMessage();
         }
 
         // --- Stabsfunktionen (Sachgebiete) anlegen, falls noch nicht vorhanden ---
