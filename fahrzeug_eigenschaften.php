@@ -2,6 +2,15 @@
 require_once __DIR__ . '/includes/auth.php';
 checkLogin();
 
+// Fahrzeugeigenschaften (Ansehen und Ändern) nur für Admin und Chef des Stabes
+if (!darfFahrzeugeigenschaftenVerwalten()) {
+    http_response_code(403);
+    require __DIR__ . '/includes/header.php';
+    echo '<div class="card-full"><p class="error">Kein Zugriff – Fahrzeugeigenschaften dürfen nur Admin und Chef des Stabes verwalten.</p></div>';
+    require __DIR__ . '/includes/footer.php';
+    exit;
+}
+
 $pdo = getDB();
 $fehler = '';
 $erfolg = '';
@@ -9,7 +18,7 @@ $erfolg = '';
 // Spalte "einheit" gibt es erst nach erneutem Aufruf von setup.php
 $hatEinheitSpalte = (bool) $pdo->query("SHOW COLUMNS FROM fahrzeug_eigenschaft_definition LIKE 'einheit'")->fetch();
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isAdmin()) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && darfFahrzeugeigenschaftenVerwalten()) {
     $aktion = $_POST['aktion'] ?? '';
 
     if ($aktion === 'anlegen') {
@@ -108,7 +117,7 @@ $eigenschaftenListe = $pdo->query("SELECT * FROM fahrzeug_eigenschaft_definition
 require __DIR__ . '/includes/header.php';
 ?>
 
-<h1 style="font-size:18px; margin-bottom:16px;">Eigenschaften definieren</h1>
+<h1 style="font-size:18px; margin-bottom:16px;">Fahrzeugeigenschaften</h1>
 
 <?php if ($erfolg): ?>
     <p style="color:#1fa855;"><?= htmlspecialchars($erfolg) ?></p>
@@ -117,7 +126,7 @@ require __DIR__ . '/includes/header.php';
     <p class="error"><?= htmlspecialchars($fehler) ?></p>
 <?php endif; ?>
 
-<?php if (isAdmin()): ?>
+<?php if (darfFahrzeugeigenschaftenVerwalten()): ?>
 <div class="card-full" style="max-width: 420px;">
     <h2>Neue Eigenschaft anlegen</h2>
     <p class="sub" style="margin-bottom:12px;">
@@ -148,17 +157,17 @@ require __DIR__ . '/includes/header.php';
     <table style="width:100%; border-collapse: collapse; font-size:14px;">
         <thead>
             <tr style="text-align:left; border-bottom:1px solid #e5e5e5;">
-                <?php if (isAdmin()): ?><th style="padding:8px; width:1%;"></th><?php endif; ?>
+                <?php if (darfFahrzeugeigenschaftenVerwalten()): ?><th style="padding:8px; width:1%;"></th><?php endif; ?>
                 <th style="padding:8px;">Name</th>
                 <th style="padding:8px;">Typ</th>
-                <?php if (isAdmin()): ?><th style="padding:8px;"></th><?php endif; ?>
+                <?php if (darfFahrzeugeigenschaftenVerwalten()): ?><th style="padding:8px;"></th><?php endif; ?>
             </tr>
         </thead>
         <tbody>
         <?php $zeilenzaehler = 0; ?>
         <?php foreach ($eigenschaftenListe as $index => $eig): ?>
             <tr class="<?= $zeilenzaehler++ % 2 === 0 ? 'row-even' : '' ?>" style="border-bottom:1px solid #f0f0f0;">
-                <?php if (isAdmin()): ?>
+                <?php if (darfFahrzeugeigenschaftenVerwalten()): ?>
                 <td style="padding:8px; white-space:nowrap;">
                     <form method="post" style="display:inline;">
                         <input type="hidden" name="aktion" value="verschieben">
@@ -193,7 +202,7 @@ require __DIR__ . '/includes/header.php';
                 <td style="padding:8px;"><?= htmlspecialchars($eig['name']) ?></td>
                 <?php endif; ?>
                 <td style="padding:8px;"><?= $eig['typ'] === 'ja_nein' ? 'Ja / Nein' : 'Zahl' . (!empty($eig['einheit']) ? ' (' . htmlspecialchars($eig['einheit']) . ')' : '') ?></td>
-                <?php if (isAdmin()): ?>
+                <?php if (darfFahrzeugeigenschaftenVerwalten()): ?>
                 <td style="padding:8px;">
                     <form method="post" onsubmit="return confirm('Eigenschaft „<?= htmlspecialchars(addslashes($eig['name'])) ?>“ wirklich löschen? Alle dazu bei Fahrzeugen erfassten Werte gehen dabei verloren.');">
                         <input type="hidden" name="aktion" value="loeschen">

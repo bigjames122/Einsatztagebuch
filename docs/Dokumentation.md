@@ -81,7 +81,7 @@ einsatz ──< einsatz_zuweisung >── benutzer        (aktuell deaktiviert, 
 
 *\* Die Einschränkung auf zugewiesene Einsätze ist aktuell **bewusst deaktiviert** (siehe 8.1) – alle Rollen sehen derzeit alle aktiven Einsätze.*
 
-Zusätzlich admin-only: Benutzerverwaltung, Fahrzeug-/Einheiten-Stammdaten anlegen/bearbeiten, Eigenschaften definieren, Bereitstellungsräume löschen, Einsatz auf "beendet" setzen, Personal-Bestand.
+Zusätzlich admin-only: Benutzerverwaltung, Fahrzeug-/Einheiten-Stammdaten anlegen/bearbeiten, Bereitstellungsräume löschen, Einsatz auf "beendet" setzen, Personal-Bestand. Nur Admin und Chef des Stabes (Ansehen und Ändern): Fahrzeugeigenschaften.
 
 ## 6. Module im Überblick
 
@@ -127,7 +127,7 @@ Gespeichert wird reiner Text. Erst bei der Anzeige macht `tagebuchInhaltHtml()` 
 Ausklappbares Menü mit drei Teilen:
 - **Fahrzeuge & Einheiten** – Einheit einem Einsatz zuweisen (bestehende wählen oder neu anlegen), Mannschaftsstand/Ausstattung erfassen, Liste der zugewiesenen Einheiten mit Summenzeile, "einrücken"/"verschieben" (Verschieben hängt dieselbe Zuweisung nur auf einen anderen Einsatz um), Button "ETB eintragen" für einen Snapshot der Summenzeile im Tagebuch (`Mannschaftsstand aktuell: 23 – 5 Einheiten (8 Fahrzeuge) eingetroffen` / `Ausstattung: 100 L Wasser, 2 Träger ATS, 1 Kran`, Flag „Personal“). Je Zuweisung wird „Anzahl Fahrzeuge (bei Einheiten)“ erfasst (`einsatz_fahrzeug.anzahl_fahrzeuge`, Standard 1; leer/0/ungültig = 1), da manche Einheiten aus mehreren Fahrzeugen bestehen; in Liste und Eintreffen/Einrücken-Einträgen steht sie bei mehr als einem Fahrzeug hinter dem Einheitsnamen. Summenzeile und Tagebuchtext kommen aus derselben Berechnung (`einsatzStaerke()` / `staerkeTagebuchText()` in `includes/fahrzeuge.php`): nur eingetroffene Einheiten, Zahl-Eigenschaften summiert mit Einheit, Ja/Nein-Eigenschaften als Anzahl, Werte 0 entfallen
 - **Einheiten verwalten** – Stammdaten (Kürzel) anlegen/(de)aktivieren – Ansicht für alle, Bearbeiten admin-only
-- **Eigenschaften definieren** – erweiterbare Ausstattungsmerkmale anlegen, umbenennen, Einheit festlegen, sortieren, löschen (admin-only)
+- **Fahrzeugeigenschaften** (im Menü unter „Einstellungen“, nur Admin und Chef des Stabes, `darfFahrzeugeigenschaftenVerwalten()`) – erweiterbare Ausstattungsmerkmale anlegen, umbenennen, Einheit festlegen, sortieren, löschen
 - **Bereitstellungsräume** (eigener Menüpunkt) – dauerhafte, einsatzunabhängige Vorhalteorte für Fahrzeuge; Verwaltung inkl. Löschen (admin-only, macht gebuchte Einheiten automatisch wieder frei) für alle sichtbar
 
 Eine Einheit kann immer nur an *einem* Ort (Einsatz oder Bereitstellungsraum) gleichzeitig "eingetroffen" sein.
@@ -168,7 +168,7 @@ Folgende Aktionen erzeugen automatisch einen Tagebucheintrag mit `Von: ETB`:
 - Mannschaftsstand und Ausstattung ("ETB eintragen"-Button bei Fahrzeugen)
 
 ### 7.4 Zugriffsschutz
-Seiten unterscheiden zwischen "für alle sichtbar, Mutation admin-only" (z. B. Bereitstellungsräume, Einheiten verwalten, Eigenschaften definieren) und vollständig admin-only (z. B. Personal-Bestand, Benutzerverwaltung). Serverseitig wird das konsequent über `isAdmin()`-Prüfungen am jeweiligen POST-Handler abgesichert, nicht nur durch Ausblenden der Buttons im UI.
+Seiten unterscheiden zwischen "für alle sichtbar, Mutation admin-only" (z. B. Bereitstellungsräume, Einheiten verwalten) und vollständig admin-only (z. B. Personal-Bestand, Benutzerverwaltung). Serverseitig wird das konsequent über `isAdmin()`-Prüfungen am jeweiligen POST-Handler abgesichert, nicht nur durch Ausblenden der Buttons im UI.
 
 ## 8. Bekannte Einschränkungen / offene Punkte
 
@@ -195,11 +195,11 @@ Auswertung Flags
 Fahrzeuge & Einheiten  ▸
   ├─ Fahrzeuge & Einheiten
   ├─ Einheiten verwalten
-  ├─ Eigenschaften definieren
   └─ Bereitstellungsräume
 Benutzer & Rollen        (nur Admin)
-Einstellungen  ▸         (nur Admin)
-  └─ Flags verwalten
+Einstellungen  ▸         (Admin; Chef des Stabes nur Fahrzeugeigenschaften)
+  ├─ Fahrzeugeigenschaften
+  └─ Flags verwalten  (nur Admin)
 ```
 
 ---

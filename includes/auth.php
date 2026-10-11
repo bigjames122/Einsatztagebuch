@@ -248,6 +248,11 @@ function isAdmin(): bool {
     return hatRolle('Admin');
 }
 
+/** Wer darf die Fahrzeugeigenschaften (Ausstattungsmerkmale) pflegen: Admin und Chef des Stabes. */
+function darfFahrzeugeigenschaftenVerwalten(): bool {
+    return isAdmin() || hatRolle('Chef des Stabes');
+}
+
 /** Wer darf nachträglich aus einem bestehenden Tagebucheintrag eine Aufgabe erstellen. */
 function darfAufgabeNachtraeglichErstellen(): bool {
     return isAdmin() || hatRolle('Chef des Stabes');

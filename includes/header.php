@@ -76,7 +76,7 @@
         <a href="tagebucheintraege.php" class="<?= basename($_SERVER['PHP_SELF']) === 'tagebucheintraege.php' ? 'active' : '' ?>">Tagebucheinträge</a>
         <a href="aufgaben.php" class="<?= basename($_SERVER['PHP_SELF']) === 'aufgaben.php' ? 'active' : '' ?>">Aufgaben</a>
         <?php
-        $fahrzeugeSeiten = ['fahrzeuge.php', 'fahrzeuge_verwalten.php', 'fahrzeug_bearbeiten.php', 'fahrzeug_eigenschaften.php', 'bereitstellungsraeume.php'];
+        $fahrzeugeSeiten = ['fahrzeuge.php', 'fahrzeuge_verwalten.php', 'fahrzeug_bearbeiten.php', 'bereitstellungsraeume.php'];
         $aufFahrzeugeSeite = in_array(basename($_SERVER['PHP_SELF']), $fahrzeugeSeiten, true);
         ?>
         <div class="nav-gruppe">
@@ -89,7 +89,6 @@
             </div>
             <div id="fahrzeugeNavUnter" style="<?= $aufFahrzeugeSeite ? '' : 'display:none;' ?>">
                 <a href="fahrzeuge_verwalten.php" class="<?= basename($_SERVER['PHP_SELF']) === 'fahrzeuge_verwalten.php' || basename($_SERVER['PHP_SELF']) === 'fahrzeug_bearbeiten.php' ? 'active' : '' ?>" style="padding-left:32px;">Einheiten verwalten</a>
-                <a href="fahrzeug_eigenschaften.php" class="<?= basename($_SERVER['PHP_SELF']) === 'fahrzeug_eigenschaften.php' ? 'active' : '' ?>" style="padding-left:32px;">Eigenschaften definieren</a>
                 <a href="bereitstellungsraeume.php" class="<?= basename($_SERVER['PHP_SELF']) === 'bereitstellungsraeume.php' ? 'active' : '' ?>" style="padding-left:32px;">Bereitstellungsräume</a>
             </div>
         </div>
@@ -97,26 +96,33 @@
         <a href="auswertungen.php" class="<?= basename($_SERVER['PHP_SELF']) === 'auswertungen.php' ? 'active' : '' ?>">Auswertung Flags</a>
         <?php if (isAdmin()): ?>
         <a href="benutzer.php" class="<?= basename($_SERVER['PHP_SELF']) === 'benutzer.php' || basename($_SERVER['PHP_SELF']) === 'benutzer_bearbeiten.php' ? 'active' : '' ?>">Benutzer &amp; Rollen</a>
+        <?php endif; ?>
+        <?php if (darfFahrzeugeigenschaftenVerwalten()): ?>
         <?php
-        $einstellungenSeiten = ['einstellungen.php', 'flags_verwalten.php'];
+        // Admin: alle Einstellungen. Chef des Stabes: nur Fahrzeugeigenschaften.
+        $einstellungenSeiten = ['einstellungen.php', 'flags_verwalten.php', 'fahrzeug_eigenschaften.php'];
         $aufEinstellungenSeite = in_array(basename($_SERVER['PHP_SELF']), $einstellungenSeiten, true);
+        $einstellungenZiel = isAdmin() ? 'einstellungen.php' : 'fahrzeug_eigenschaften.php';
         ?>
         <div class="nav-gruppe">
             <div style="display:flex; align-items:stretch;">
-                <a href="einstellungen.php" class="<?= basename($_SERVER['PHP_SELF']) === 'einstellungen.php' ? 'active' : '' ?>" style="flex:1;">Einstellungen</a>
+                <a href="<?= $einstellungenZiel ?>" class="<?= isAdmin() && basename($_SERVER['PHP_SELF']) === 'einstellungen.php' ? 'active' : '' ?>" style="flex:1;">Einstellungen</a>
                 <button type="button" id="einstellungenNavToggle" aria-label="Untermenü ein-/ausklappen"
                         style="background:none; border:none; color:inherit; cursor:pointer; padding:0 14px; font-size:12px; opacity:0.8;">
                     <?= $aufEinstellungenSeite ? '▾' : '▸' ?>
                 </button>
             </div>
             <div id="einstellungenNavUnter" style="<?= $aufEinstellungenSeite ? '' : 'display:none;' ?>">
+                <a href="fahrzeug_eigenschaften.php" class="<?= basename($_SERVER['PHP_SELF']) === 'fahrzeug_eigenschaften.php' ? 'active' : '' ?>" style="padding-left:32px;">Fahrzeugeigenschaften</a>
+                <?php if (isAdmin()): ?>
                 <a href="flags_verwalten.php" class="<?= basename($_SERVER['PHP_SELF']) === 'flags_verwalten.php' ? 'active' : '' ?>" style="padding-left:32px;">Flags verwalten</a>
+                <?php endif; ?>
             </div>
         </div>
+        <?php endif; ?>
         <?php /* Menüpunkt "Anmeldeprotokoll" bewusst ausgeblendet, bis geklärt ist,
                  ob das jemand sehen soll. Seite selbst bleibt admin-only unter
                  anmeldeprotokoll.php erreichbar, nur der Link fehlt hier. */ ?>
-        <?php endif; ?>
         <div class="sidebar-impressum">
             published by Roland Zenz under
             <a href="https://interoperable-europe.ec.europa.eu/collection/eupl/eupl-text-eupl-12" target="_blank" rel="noopener">EUPL-1.2</a>

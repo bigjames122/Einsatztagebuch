@@ -54,7 +54,8 @@ require __DIR__ . '/includes/header.php';
     <p><strong>Einheit zuweisen:</strong> Einsatz und Einheit (bestehend wählen oder mit neuem Kürzel gleich anlegen) sowie Mannschaftsstand und Ausstattung für diesen Einsatz eintragen – wird jedes Mal neu erfasst, da sich Besatzung/Beladung ändern kann. Beim Zuweisen und beim Einrücken entsteht automatisch ein Tagebucheintrag.</p>
     <p><strong>Verschieben:</strong> Eine bereits zugewiesene Einheit lässt sich direkt zu einem anderen Einsatz oder Bereitstellungsraum umhängen, ohne sie zuerst einrücken zu müssen.</p>
     <p><strong>Bereitstellungsräume:</strong> dauerhafte, einsatzunabhängige Vorhalteorte – praktisch, wenn ein Fahrzeug eintrifft, aber noch keinem konkreten Einsatz zugeteilt ist. Von dort lässt sich jederzeit zu einem Einsatz weiterverschieben.</p>
-    <p><strong>Einheiten verwalten / Eigenschaften definieren:</strong> Unterpunkte im Menü für die Stammdaten bzw. die frei erweiterbaren Ausstattungsmerkmale (z. B. "ATS", "Starke Pumpe") – Ansehen für alle, Ändern nur für Admin.</p>
+    <p><strong>Einheiten verwalten:</strong> Unterpunkt im Menü für die Stammdaten der Einheiten – Ansehen für alle, Ändern nur für Admin.</p>
+    <p><strong>Fahrzeugeigenschaften</strong> (im Menü unter „Einstellungen“, nur Admin und Chef des Stabes): die frei erweiterbaren Ausstattungsmerkmale (z. B. "ATS", "Wasser", "Starke Pumpe") anlegen, umbenennen, mit Einheit versehen, sortieren und löschen.</p>
 </div>
 
 <div class="card-full" id="personal">
