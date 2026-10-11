@@ -1,9 +1,17 @@
 <?php
 require_once __DIR__ . '/includes/auth.php';
-checkLogin();
 
 $pdo = getDB();
-$einsatzIds = zugreifbareEinsatzIds();
+
+// Angemeldet: normale Zugriffsrechte. Nicht angemeldet: nur von freigegebenen
+// IP-Adressen (Grundeinstellungen), sonst wie gewohnt zur Anmeldung.
+if (!empty($_SESSION['benutzer_id'])) {
+    $einsatzIds = zugreifbareEinsatzIds();
+} elseif (infoscreenOhneLoginErlaubt($pdo)) {
+    $einsatzIds = infoscreenEinsatzIdsOhneLogin($pdo);
+} else {
+    checkLogin();
+}
 
 // Optionaler Filter auf ein Sachgebiet, z. B. infoscreen_aufgaben.php?sachgebiet=BAZ
 $sachgebietFilter = trim($_GET['sachgebiet'] ?? '');
