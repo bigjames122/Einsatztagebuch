@@ -52,6 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $fahrzeugEinheitId = (int) ($_POST['fahrzeug_einheit_id'] ?? 0);
         $neueEinheitName = trim($_POST['neue_einheit_name'] ?? '');
         $gesamtmannschaft = ($_POST['gesamtmannschaft'] ?? '') !== '' ? (int) $_POST['gesamtmannschaft'] : null;
+        $anzahlFahrzeuge = anzahlFahrzeugeAusEingabe($_POST['anzahl_fahrzeuge'] ?? '');
 
         if (!darfEinsatz($pdo, $einsatzIds, $zielEinsatzId)) {
             $fehler = 'Bitte einen gültigen Einsatz auswählen.';
@@ -85,10 +86,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         . ' eingetroffen - eine Einheit kann nur bei einem Einsatz gleichzeitig aktiv sein. '
                         . 'Nutze dort "verschieben" oder "einrücken", bevor du sie hier neu zuweist.';
                 } else {
-                $pdo->prepare(
-                    "INSERT INTO einsatz_fahrzeug (einsatz_id, fahrzeug_einheit_id, gesamtmannschaft, status, angerueckt_am)
-                     VALUES (?, ?, ?, 'angerueckt', NOW())"
-                )->execute([$zielEinsatzId, $fahrzeugEinheitId, $gesamtmannschaft]);
+                if (fahrzeugAnzahlVorhanden($pdo)) {
+                    $pdo->prepare(
+                        "INSERT INTO einsatz_fahrzeug (einsatz_id, fahrzeug_einheit_id, gesamtmannschaft, anzahl_fahrzeuge, status, angerueckt_am)
+                         VALUES (?, ?, ?, ?, 'angerueckt', NOW())"
+                    )->execute([$zielEinsatzId, $fahrzeugEinheitId, $gesamtmannschaft, $anzahlFahrzeuge]);
+                } else {
+                    $pdo->prepare(
+                        "INSERT INTO einsatz_fahrzeug (einsatz_id, fahrzeug_einheit_id, gesamtmannschaft, status, angerueckt_am)
+                         VALUES (?, ?, ?, 'angerueckt', NOW())"
+                    )->execute([$zielEinsatzId, $fahrzeugEinheitId, $gesamtmannschaft]);
+                    $anzahlFahrzeuge = 1;
+                }
                 $neueZuweisungId = (int) $pdo->lastInsertId();
 
                 $eigenschaften = $pdo->query("SELECT id, typ FROM fahrzeug_eigenschaft_definition")->fetchAll();
@@ -116,10 +125,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 if (!$zielIstBereitstellung) {
                     $mannschaftText = $gesamtmannschaft !== null ? " mit {$gesamtmannschaft} Mann" : '';
+                    $fahrzeugText = $anzahlFahrzeuge > 1 ? ' (' . fahrzeugeText($anzahlFahrzeuge) . ')' : '';
                     $pdo->prepare(
                         "INSERT INTO tagebucheintrag (einsatz_id, zeitstempel, ersteller_id, von, an, inhalt)
                          VALUES (?, NOW(), ?, 'ETB', 'S3', ?)"
-                    )->execute([$zielEinsatzId, $_SESSION['benutzer_id'], "Einheit {$zugewieseneEinheitKuerzel}{$mannschaftText} eingetroffen"]);
+                    )->execute([$zielEinsatzId, $_SESSION['benutzer_id'], "Einheit {$zugewieseneEinheitKuerzel}{$fahrzeugText}{$mannschaftText} eingetroffen"]);
                 }
 
                 header('Location: fahrzeuge.php?einsatz_id=' . $zielEinsatzId);
@@ -143,7 +153,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 if (!$istBereitstellung) {
                     $stmtEinheit = $pdo->prepare(
-                        "SELECT fe.kuerzel, ef.gesamtmannschaft
+                        "SELECT ef.*, fe.kuerzel
                          FROM einsatz_fahrzeug ef
                          JOIN fahrzeug_einheit fe ON fe.id = ef.fahrzeug_einheit_id
                          WHERE ef.id = ?"
@@ -152,10 +162,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $einheit = $stmtEinheit->fetch();
                     if ($einheit) {
                         $mannschaftText = $einheit['gesamtmannschaft'] !== null ? " mit {$einheit['gesamtmannschaft']} Mann" : '';
+                        $anzahl = anzahlFahrzeugeAusEingabe($einheit['anzahl_fahrzeuge'] ?? 1);
+                        $fahrzeugText = $anzahl > 1 ? ' (' . fahrzeugeText($anzahl) . ')' : '';
                         $pdo->prepare(
                             "INSERT INTO tagebucheintrag (einsatz_id, zeitstempel, ersteller_id, von, an, inhalt)
                              VALUES (?, NOW(), ?, 'ETB', 'S3', ?)"
-                        )->execute([$einsatzId, $_SESSION['benutzer_id'], "Einheit {$einheit['kuerzel']}{$mannschaftText} eingerückt"]);
+                        )->execute([$einsatzId, $_SESSION['benutzer_id'], "Einheit {$einheit['kuerzel']}{$fahrzeugText}{$mannschaftText} eingerückt"]);
                     }
                 }
             } else {
@@ -279,7 +291,7 @@ if ($einsatzId && darfEinsatz($pdo, $einsatzIds, $einsatzId)) {
 
 if ($einsatz) {
     $stmtZ = $pdo->prepare(
-        "SELECT ef.id, ef.status, ef.angerueckt_am, ef.abgerueckt_am, ef.gesamtmannschaft, fe.kuerzel
+        "SELECT ef.*, fe.kuerzel
          FROM einsatz_fahrzeug ef
          JOIN fahrzeug_einheit fe ON fe.id = ef.fahrzeug_einheit_id
          WHERE ef.einsatz_id = ?
@@ -398,6 +410,11 @@ require __DIR__ . '/includes/header.php';
                 <input type="number" name="gesamtmannschaft" min="0"
                        style="width:100%; padding:10px; border:1px solid #ccc; border-radius:4px;">
             </div>
+            <div style="flex:1; min-width:160px;">
+                <label class="sub">Anzahl Fahrzeuge (bei Einheiten)</label>
+                <input type="number" name="anzahl_fahrzeuge" min="1" value="1"
+                       style="width:100%; padding:10px; border:1px solid #ccc; border-radius:4px;">
+            </div>
             <div style="flex:1; min-width:180px;">
                 <label class="sub">Einsatz / Bereitstellungsraum</label>
                 <select name="einsatz_id" style="width:100%; padding:10px; border:1px solid #ccc; border-radius:4px;">
@@ -452,7 +469,7 @@ require __DIR__ . '/includes/header.php';
         <h2>Zugewiesene Einheiten – <?= htmlspecialchars($einsatz['kuerzel']) ?></h2>
 
         <div style="display:flex; flex-wrap:wrap; align-items:center; gap:20px; padding:12px; background:#f9f9f9; border-radius:4px; margin-bottom:12px; font-size:14px;">
-            <div><strong><?= $staerke['einheiten'] ?></strong> <span class="sub">Einheiten eingetroffen</span></div>
+            <div><strong><?= $staerke['einheiten'] ?></strong> <span class="sub"><?= $staerke['einheiten'] === 1 ? 'Einheit' : 'Einheiten' ?></span> (<strong><?= $staerke['fahrzeuge'] ?></strong> <span class="sub"><?= $staerke['fahrzeuge'] === 1 ? 'Fahrzeug' : 'Fahrzeuge' ?></span>) <span class="sub">eingetroffen</span></div>
             <div><strong><?= $staerke['mannschaft'] ?></strong> <span class="sub">Gesamtmannschaftsstand</span></div>
             <?php foreach ($staerke['ausstattung'] as $posten): ?>
                 <?php if ($posten['typ'] === 'ja_nein'): ?>
@@ -498,7 +515,7 @@ require __DIR__ . '/includes/header.php';
             <?php $zeilenzaehler = 0; ?>
             <?php foreach ($zuweisungenListe as $z): ?>
                 <tr class="zuweisung-zeile <?= $zeilenzaehler++ % 2 === 0 ? 'row-even' : '' ?>" style="border-bottom:1px solid #f0f0f0;">
-                    <td style="padding:8px;"><?= htmlspecialchars($z['kuerzel']) ?></td>
+                    <td style="padding:8px;"><?= htmlspecialchars($z['kuerzel']) ?><?php $anz = anzahlFahrzeugeAusEingabe($z['anzahl_fahrzeuge'] ?? 1); ?><?= $anz > 1 ? ' <span class="sub">(' . fahrzeugeText($anz) . ')</span>' : '' ?></td>
                     <td style="padding:8px;"><?= $z['gesamtmannschaft'] !== null ? (int) $z['gesamtmannschaft'] : '–' ?></td>
                     <td style="padding:8px; font-size:12px;">
                         <?php

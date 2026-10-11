@@ -259,6 +259,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$istAbschluss) {
                 einsatz_id INT NULL,
                 fahrzeug_einheit_id INT NOT NULL,
                 gesamtmannschaft INT NULL,
+                anzahl_fahrzeuge INT NOT NULL DEFAULT 1,
                 status VARCHAR(20) NOT NULL DEFAULT 'angerueckt',
                 angerueckt_am DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
                 abgerueckt_am DATETIME NULL,
@@ -268,6 +269,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$istAbschluss) {
             // Migration: Mannschaft/Ausstattung sind pro Zuweisung neu zu erfassen
             // (unterschiedliche Besatzung/Beladung je Einsatz), nicht fix am Fahrzeugtyp.
             "ALTER TABLE einsatz_fahrzeug ADD COLUMN gesamtmannschaft INT NULL",
+            // Migration: Einheiten aus mehreren Fahrzeugen - bestehende Zuweisungen zählen als 1 Fahrzeug
+            "ALTER TABLE einsatz_fahrzeug ADD COLUMN anzahl_fahrzeuge INT NOT NULL DEFAULT 1",
             "CREATE TABLE IF NOT EXISTS einsatz_fahrzeug_eigenschaft_wert (
                 id INT AUTO_INCREMENT PRIMARY KEY,
                 einsatz_fahrzeug_id INT NOT NULL,

@@ -3,22 +3,47 @@
 // Stärke eines Einsatzes (eingetroffene Einheiten, Mannschaft, Ausstattung) - einmal berechnet
 // für die Summenzeile in fahrzeuge.php und für den Tagebucheintrag "in ETB eintragen".
 
+/** Gibt es schon die Spalte einsatz_fahrzeug.anzahl_fahrzeuge (kommt mit dem Setup-Lauf)? */
+function fahrzeugAnzahlVorhanden(PDO $pdo): bool {
+    static $vorhanden = null;
+    if ($vorhanden === null) {
+        $vorhanden = (bool) $pdo->query("SHOW COLUMNS FROM einsatz_fahrzeug LIKE 'anzahl_fahrzeuge'")->fetch();
+    }
+    return $vorhanden;
+}
+
+/** Eingabe "Anzahl Fahrzeuge" bereinigen: leer, 0 oder ungültig = 1. */
+function anzahlFahrzeugeAusEingabe($wert): int {
+    $zahl = (int) $wert;
+    return $zahl >= 1 ? $zahl : 1;
+}
+
+/** "3 Fahrzeuge" bzw. "1 Fahrzeug". */
+function fahrzeugeText(int $anzahl): string {
+    return $anzahl === 1 ? '1 Fahrzeug' : "{$anzahl} Fahrzeuge";
+}
+
+/** "2 Einheiten (4 Fahrzeuge)" bzw. "1 Einheit (1 Fahrzeug)". */
+function einheitenFahrzeugeText(int $einheiten, int $fahrzeuge): string {
+    return ($einheiten === 1 ? '1 Einheit' : "{$einheiten} Einheiten") . ' (' . fahrzeugeText($fahrzeuge) . ')';
+}
+
 /**
  * Summen über alle aktuell eingetroffenen (nicht eingerückten) Einheiten eines Einsatzes.
- * Liefert ['einheiten' => int, 'mannschaft' => int, 'ausstattung' => [...]].
+ * Liefert ['einheiten' => int, 'fahrzeuge' => int, 'mannschaft' => int, 'ausstattung' => [...]].
  * 'ausstattung' enthält je Eigenschaft mit Wert > 0 (in der Reihenfolge der Eigenschaften):
  *   ['name', 'typ' (zahl|ja_nein), 'einheit' (z. B. "L"), 'wert' (Summe bzw. Anzahl Einheiten mit "Ja")]
  */
 function einsatzStaerke(PDO $pdo, int $einsatzId): array {
-    $stmt = $pdo->prepare(
-        "SELECT id, gesamtmannschaft FROM einsatz_fahrzeug WHERE einsatz_id = ? AND status = 'angerueckt'"
-    );
+    // SELECT *, damit es auch vor dem Setup-Lauf (ohne Spalte anzahl_fahrzeuge) funktioniert
+    $stmt = $pdo->prepare("SELECT * FROM einsatz_fahrzeug WHERE einsatz_id = ? AND status = 'angerueckt'");
     $stmt->execute([$einsatzId]);
     $zuweisungen = $stmt->fetchAll();
 
-    $staerke = ['einheiten' => count($zuweisungen), 'mannschaft' => 0, 'ausstattung' => []];
+    $staerke = ['einheiten' => count($zuweisungen), 'fahrzeuge' => 0, 'mannschaft' => 0, 'ausstattung' => []];
     foreach ($zuweisungen as $z) {
         $staerke['mannschaft'] += (int) ($z['gesamtmannschaft'] ?? 0);
+        $staerke['fahrzeuge'] += anzahlFahrzeugeAusEingabe($z['anzahl_fahrzeuge'] ?? 1);
     }
     if (!$zuweisungen) {
         return $staerke;
@@ -61,12 +86,12 @@ function ausstattungText(array $posten): string {
 
 /**
  * Tagebuchtext zur Stärke, z. B.
- *   Mannschaftsstand aktuell: 5 (2 Einheiten eingetroffen)
+ *   Mannschaftsstand aktuell: 5 – 2 Einheiten (4 Fahrzeuge) eingetroffen
  *   Ausstattung: 100 L Wasser, 2 Träger ATS, 1 Kran
  */
 function staerkeTagebuchText(array $staerke): string {
-    $einheiten = $staerke['einheiten'] === 1 ? '1 Einheit' : "{$staerke['einheiten']} Einheiten";
-    $text = "Mannschaftsstand aktuell: {$staerke['mannschaft']} ({$einheiten} eingetroffen)";
+    $text = "Mannschaftsstand aktuell: {$staerke['mannschaft']} – "
+        . einheitenFahrzeugeText($staerke['einheiten'], $staerke['fahrzeuge']) . ' eingetroffen';
     if ($staerke['ausstattung']) {
         $text .= "\nAusstattung: " . implode(', ', array_map('ausstattungText', $staerke['ausstattung']));
     }
