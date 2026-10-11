@@ -23,7 +23,7 @@ Details: [docs/Dokumentation.md](docs/Dokumentation.md)
 ## Installation
 
 1. Alle Dateien per FTP in das gewünschte Verzeichnis am Webserver hochladen.
-2. Im Browser `setup.php` aufrufen.
+2. Im Browser `setup.php` aufrufen – oder einfach die Startseite: Solange noch keine `config.php` eingerichtet ist, leitet `index.php` automatisch zur Installation weiter.
 3. Datenbank-Zugangsdaten, Organisationsname und den ersten Admin-Benutzer eingeben und auf **Installieren** klicken. `setup.php` legt alle Tabellen an und schreibt die `config.php`.
 4. Auf der Abschluss-Seite **setup.php löschen** (empfohlen) oder **per .htaccess sperren** wählen und bestätigen.
 5. Unter `index.php` mit dem Admin-Benutzer anmelden.

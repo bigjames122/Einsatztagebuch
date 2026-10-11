@@ -144,7 +144,7 @@ Einsatzübergreifende Auswertung aller Tagebucheinträge nach Flags, mit additiv
 Druckoptimiertes Einzeldokument je Einsatz (Kopfdaten, alle Tagebucheinträge **chronologisch nach taktischer Uhrzeit**, ausgelöste Aufgaben direkt beim jeweiligen Eintrag). Bewusst anders sortiert als die interaktiven Ansichten (siehe 7.2), da ein offizielles Dokument die taktische Zeitfolge abbilden soll.
 
 ### 6.10 Setup (`setup.php`)
-Idempotentes Installationsskript: legt bei Erstinstallation Schema, Seeds (Sachgebiete S1–S6, VO, BAZ und MSSt, Rollen, Flags, Fahrzeug-Eigenschaften) und den ersten Admin an; bei erneutem Aufruf werden nur fehlende Tabellen/Spalten ergänzt (keine zerstörenden Änderungen). Liest bei erneutem Aufruf die bestehende `config.php` aus und befüllt das Formular vor. `.htaccess` sperrt `config.php`, `db.php`, `config_save.php` vor direktem Webzugriff; `setup.php` muss nach der Installation manuell zusätzlich gesperrt werden.
+Idempotentes Installationsskript. `index.php` leitet automatisch auf `setup.php` weiter, solange `config.php` fehlt oder nur die Platzhalter (`HIER_…`) enthält (ohne `setup.php` erscheint stattdessen ein Hinweis). Installationsskript: legt bei Erstinstallation Schema, Seeds (Sachgebiete S1–S6, VO, BAZ und MSSt, Rollen, Flags, Fahrzeug-Eigenschaften) und den ersten Admin an; bei erneutem Aufruf werden nur fehlende Tabellen/Spalten ergänzt (keine zerstörenden Änderungen). Liest bei erneutem Aufruf die bestehende `config.php` aus und befüllt das Formular vor. `.htaccess` sperrt `config.php`, `db.php`, `config_save.php` vor direktem Webzugriff; `setup.php` muss nach der Installation manuell zusätzlich gesperrt werden.
 
 ## 7. Wichtige Konventionen
 
