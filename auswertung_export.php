@@ -48,8 +48,9 @@ $ausgabe = fopen('php://output', 'w');
 fputcsv($ausgabe, ['Datum', 'Zeit', 'Von', 'An', 'Text', 'Flags', 'Einsatz'], ';');
 
 foreach ($eintraege as $e) {
-    $datum = str_replace('-', '.', substr($e['zeitstempel'], 0, 10));
-    $zeit = substr($e['zeitstempel'], 11, 5);
+    $teile = datumZeitTeile($e['zeitstempel']);
+    $datum = $teile ? $teile['datum'] : '';
+    $zeit = $teile ? $teile['zeit'] : '';
     fputcsv($ausgabe, [
         $datum,
         $zeit,

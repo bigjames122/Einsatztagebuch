@@ -145,9 +145,7 @@ if (!isset($aufgaben)) {
                     <td class="sachgebiet"><?= htmlspecialchars($a['stabsfunktion_kuerzel'] ?? '–') ?></td>
                     <td><?= htmlspecialchars($a['beschreibung']) ?></td>
                     <td class="<?= $a['prioritaet'] === 'hoch' ? 'prio-hoch' : '' ?>"><?= htmlspecialchars($a['prioritaet']) ?></td>
-                    <td class="frist <?= $istUeberfaellig ? 'ueberfaellig' : '' ?>">
-                        <?= $a['frist'] ? htmlspecialchars(str_replace('T', ' ', substr($a['frist'], 0, 16))) : '–' ?>
-                    </td>
+                    <td class="frist <?= $istUeberfaellig ? 'ueberfaellig' : '' ?>"><?= datumZeitHtml($a['frist']) ?></td>
                     <td class="status"><?= $a['status'] === 'offen' ? 'offen' : 'in Bearbeitung' ?></td>
                 </tr>
             <?php endforeach; ?>

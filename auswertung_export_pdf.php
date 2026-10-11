@@ -143,8 +143,8 @@ if (!isset($eintraege)) {
     <tbody>
         <?php foreach ($eintraege as $e): ?>
             <tr>
-                <td><?= htmlspecialchars(str_replace('-', '.', substr($e['zeitstempel'], 0, 10))) ?></td>
-                <td><?= htmlspecialchars(substr($e['zeitstempel'], 11, 5)) ?></td>
+                <td><?= htmlspecialchars(formatDatum($e['zeitstempel'])) ?></td>
+                <td><?= htmlspecialchars(datumZeitTeile($e['zeitstempel'])['zeit'] ?? '') ?></td>
                 <td><?= htmlspecialchars($e['von']) ?></td>
                 <td><?= htmlspecialchars($e['an']) ?></td>
                 <td><?= nl2br(htmlspecialchars($e['inhalt'])) ?></td>

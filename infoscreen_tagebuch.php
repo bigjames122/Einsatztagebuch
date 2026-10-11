@@ -119,7 +119,7 @@ if (!isset($eintraege)) {
         <tbody>
             <?php foreach ($eintraege as $e): ?>
                 <tr>
-                    <td class="zeit"><?= htmlspecialchars(str_replace('-', '.', substr($e['zeitstempel'], 0, 10)) . ' ' . substr($e['zeitstempel'], 11, 5)) ?></td>
+                    <td class="zeit"><?= datumZeitHtml($e['zeitstempel']) ?></td>
                     <td class="von-an"><?= htmlspecialchars($e['von']) ?></td>
                     <td class="von-an"><?= htmlspecialchars($e['an']) ?></td>
                     <td><?= nl2br(htmlspecialchars($e['inhalt'])) ?></td>

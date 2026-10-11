@@ -73,7 +73,7 @@ require __DIR__ . '/includes/header.php';
     <div style="background:#f9f9f9; border-radius:4px; padding:12px; margin-bottom:16px; font-size:14px;">
         <div class="sub"><strong>Einsatz:</strong> <?= htmlspecialchars($eintrag['einsatz_kuerzel']) ?> – <?= htmlspecialchars($eintrag['einsatz_name']) ?></div>
         <div class="sub">
-            <strong>Zeit:</strong> <?= htmlspecialchars(str_replace('T', ' ', substr($eintrag['zeitstempel'], 0, 16))) ?>
+            <strong>Zeit:</strong> <?= htmlspecialchars(formatDatumZeit($eintrag['zeitstempel'])) ?>
             · <strong>Von:</strong> <?= htmlspecialchars($eintrag['von']) ?>
             · <strong>An:</strong> <?= htmlspecialchars($eintrag['an']) ?>
             · <strong>Erfasst von:</strong> <?= htmlspecialchars($eintrag['benutzername'] ?? '–') ?>

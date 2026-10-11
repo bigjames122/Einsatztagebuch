@@ -132,17 +132,12 @@ function renderTagebuchZeilen($eintraege, $eintragIdsMitOffenerAufgabe) {
         <?php foreach ($eintraege as $e): ?>
             <?php
             $hatOffeneAufgabe = in_array((int) $e['id'], $eintragIdsMitOffenerAufgabe, true);
-            $eintragDatum = substr($e['zeitstempel'], 0, 10);
-            $eintragUhrzeit = substr($e['zeitstempel'], 11, 5);
-            $zeitAnzeige = ($eintragDatum === date('Y-m-d'))
-                ? $eintragUhrzeit
-                : str_replace('-', '.', $eintragDatum) . ' ' . $eintragUhrzeit;
             $zebraKlasse = (!$hatOffeneAufgabe && $zeilenzaehler % 2 === 0) ? ' row-even' : '';
             $zeilenzaehler++;
             ?>
             <tr id="eintrag-<?= $e['id'] ?>" class="<?= trim($zebraKlasse) ?>" style="border-bottom:1px solid #f0f0f0; vertical-align:top;<?= $hatOffeneAufgabe ? ' background:#fdecea;' : '' ?>">
                 <td style="padding:8px; white-space:nowrap;"><?= $e['laufende_nummer'] ?></td>
-                <td style="padding:8px; white-space:nowrap;"><?= htmlspecialchars($zeitAnzeige) ?></td>
+                <td style="padding:8px; white-space:nowrap;"><?= datumZeitHtml($e['zeitstempel'], true) ?></td>
                 <td style="padding:8px; white-space:nowrap;"><?= htmlspecialchars($e['von']) ?></td>
                 <td style="padding:8px; white-space:nowrap;"><?= htmlspecialchars($e['an']) ?></td>
                 <td style="padding:8px;"><?= nl2br(htmlspecialchars($e['inhalt'])) ?></td>

@@ -78,11 +78,9 @@ require __DIR__ . '/includes/header.php';
         <?php foreach ($eintraege as $e): ?>
             <?php
             $zebraKlasse = ($zeilenzaehler++ % 2 === 0) ? ' row-even' : '';
-            $zeitAnzeige = str_replace('T', ' ', substr($e['zeitstempel'], 0, 16));
-            $zeitAnzeige = str_replace('-', '.', substr($zeitAnzeige, 0, 10)) . substr($zeitAnzeige, 10);
             ?>
             <tr class="eintrag-zeile klickbare-zeile<?= $zebraKlasse ?>" data-href="eintrag_bearbeiten.php?id=<?= $e['id'] ?>" data-flags="<?= htmlspecialchars($e['flag_ids'] ?? '') ?>" style="border-bottom:1px solid #f0f0f0; cursor:pointer;">
-                <td style="padding:8px; white-space:nowrap;"><?= htmlspecialchars($zeitAnzeige) ?></td>
+                <td style="padding:8px; white-space:nowrap;"><?= datumZeitHtml($e['zeitstempel']) ?></td>
                 <td style="padding:8px; white-space:nowrap;"><?= htmlspecialchars($e['von']) ?></td>
                 <td style="padding:8px; white-space:nowrap;"><?= htmlspecialchars($e['an']) ?></td>
                 <td style="padding:8px;"><?= htmlspecialchars(mb_strimwidth($e['inhalt'], 0, 140, '…')) ?></td>

@@ -183,7 +183,7 @@ require __DIR__ . '/includes/header.php';
                 <td style="padding:8px;"><?= htmlspecialchars($e['kuerzel']) ?></td>
                 <td style="padding:8px;"><?= htmlspecialchars($e['name']) ?></td>
                 <td style="padding:8px;"><?= htmlspecialchars($e['ort'] ?? '–') ?></td>
-                <td style="padding:8px;"><?= htmlspecialchars($e['beginn']) ?></td>
+                <td style="padding:8px; white-space:nowrap;"><?= datumZeitHtml($e['beginn']) ?></td>
                 <td style="padding:8px;"><?= htmlspecialchars($e['status']) ?></td>
                 <td style="padding:8px;">
                     <a href="tagebuch.php?einsatz_id=<?= $e['id'] ?>">Tagebuch</a>
@@ -207,9 +207,7 @@ require __DIR__ . '/includes/header.php';
                             <table style="width:100%; border-collapse:collapse; font-size:13px; margin-top:8px;">
                                 <?php foreach ($letzteEintraege[$e['id']] as $eintrag): ?>
                                     <tr style="border-bottom:1px solid #eee; vertical-align:top;">
-                                        <td style="padding:4px 8px 4px 0; white-space:nowrap; color:#6b6b6b;">
-                                            <?= htmlspecialchars(str_replace('T', ' ', substr($eintrag['zeitstempel'], 0, 16))) ?>
-                                        </td>
+                                        <td style="padding:4px 8px 4px 0; white-space:nowrap; color:#6b6b6b;"><?= datumZeitHtml($eintrag['zeitstempel']) ?></td>
                                         <td style="padding:4px 8px; white-space:nowrap;">
                                             <?= htmlspecialchars($eintrag['von']) ?> → <?= htmlspecialchars($eintrag['an']) ?>
                                         </td>

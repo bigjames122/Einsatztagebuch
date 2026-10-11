@@ -267,7 +267,7 @@ require __DIR__ . '/includes/header.php';
                 <p class="sub">Hinweis: Nur Admin oder Chef des Stabes dürfen einen Einsatz beenden.</p>
             <?php endif; ?>
             <?php if ($einsatz['status'] === 'archiviert' && $einsatz['archiviert_am']): ?>
-                <p class="sub">Archiviert am <?= htmlspecialchars($einsatz['archiviert_am']) ?></p>
+                <p class="sub">Archiviert am <?= htmlspecialchars(formatDatumZeit($einsatz['archiviert_am'])) ?></p>
             <?php endif; ?>
             <?php if (empty($_SESSION['zugriff_archiv'])): ?>
                 <p class="sub">Hinweis: Deine Rolle darf Einsätze archivieren, aber danach nicht mehr einsehen.</p>

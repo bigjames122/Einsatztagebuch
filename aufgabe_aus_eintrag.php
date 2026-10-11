@@ -102,7 +102,7 @@ require __DIR__ . '/includes/header.php';
 
     <div style="background:#f9f9f9; border-radius:4px; padding:12px; margin-bottom:16px; font-size:14px;">
         <div class="sub"><?= htmlspecialchars($eintrag['einsatz_kuerzel']) ?> – <?= htmlspecialchars($eintrag['einsatz_name']) ?></div>
-        <div class="sub"><?= htmlspecialchars(str_replace('T', ' ', substr($eintrag['zeitstempel'], 0, 16))) ?> · <?= htmlspecialchars($eintrag['von']) ?> → <?= htmlspecialchars($eintrag['an']) ?></div>
+        <div class="sub"><?= htmlspecialchars(formatDatumZeit($eintrag['zeitstempel'])) ?> · <?= htmlspecialchars($eintrag['von']) ?> → <?= htmlspecialchars($eintrag['an']) ?></div>
         <p style="margin:8px 0 0;"><?= nl2br(htmlspecialchars($eintrag['inhalt'])) ?></p>
     </div>
 
@@ -160,9 +160,7 @@ require __DIR__ . '/includes/header.php';
                         <td style="padding:6px 8px; white-space:nowrap;"><?= htmlspecialchars($a['stabsfunktion_kuerzel'] ?? '–') ?></td>
                         <td style="padding:6px 8px; white-space:nowrap;<?= $a['prioritaet'] === 'hoch' ? ' color:#8b0000; font-weight:bold;' : '' ?>"><?= htmlspecialchars($a['prioritaet']) ?></td>
                         <td style="padding:6px 8px; white-space:nowrap;"><?= htmlspecialchars($a['status']) ?></td>
-                        <td style="padding:6px 0; white-space:nowrap;">
-                            <?= $a['frist'] ? htmlspecialchars(str_replace('T', ' ', substr($a['frist'], 0, 16))) : '–' ?>
-                        </td>
+                        <td style="padding:6px 0; white-space:nowrap;"><?= datumZeitHtml($a['frist']) ?></td>
                     </tr>
                 <?php endforeach; ?>
             </table>

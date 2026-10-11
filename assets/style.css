@@ -91,6 +91,13 @@ a:visited {
     display: flex;
     flex-direction: column;
 }
+/* Datum/Uhrzeit in Tabellen: zweizeilig (Datum, darunter Uhrzeit) */
+.datum-zeit {
+    display: inline-block;
+    white-space: nowrap;
+    line-height: 1.25;
+}
+
 /* Lizenzhinweis ganz unten im Menü */
 .sidebar .sidebar-impressum {
     margin-top: auto;

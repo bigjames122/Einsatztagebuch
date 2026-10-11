@@ -337,9 +337,7 @@ function renderMeineAufgabenZeilen($meineOffenenAufgaben) {
                 <td style="padding:8px; max-width:360px;"><?= htmlspecialchars($a['beschreibung']) ?></td>
                 <td style="padding:8px; white-space:nowrap;"><?= htmlspecialchars($a['stabsfunktion_kuerzel'] ?? '–') ?></td>
                 <td style="padding:8px; white-space:nowrap;<?= $a['prioritaet'] === 'hoch' ? ' color:#8b0000; font-weight:bold;' : '' ?>"><?= htmlspecialchars($a['prioritaet']) ?></td>
-                <td style="padding:8px; white-space:nowrap;">
-                    <?= $a['frist'] ? htmlspecialchars(str_replace('T', ' ', substr($a['frist'], 0, 16))) : '–' ?>
-                </td>
+                <td style="padding:8px; white-space:nowrap;"<?= datumZeitAttribute($a['frist']) ?>><?= datumZeitHtml($a['frist']) ?></td>
                 <td style="padding:8px; white-space:nowrap;"><?= htmlspecialchars($a['status']) ?></td>
             </tr>
         <?php endforeach; ?>
@@ -356,11 +354,6 @@ function renderLetzteEintraegeZeilen($letzteEintraege, $eintragIdsMitOffenerAufg
             <?php
             $hatOffeneAufgabe = in_array((int) $le['id'], $eintragIdsMitOffenerAufgabe, true);
             $aufgabenDesEintrags = $aufgabenJeEintrag[$le['id']] ?? [];
-            $eintragDatum = substr($le['zeitstempel'], 0, 10);
-            $eintragUhrzeit = substr($le['zeitstempel'], 11, 5);
-            $zeitAnzeige = ($eintragDatum === date('Y-m-d'))
-                ? $eintragUhrzeit
-                : str_replace('-', '.', $eintragDatum) . ' ' . $eintragUhrzeit;
             $zebraKlasse = (!$hatOffeneAufgabe && $zeilenzaehler % 2 === 0) ? ' row-even' : '';
             $zeilenzaehler++;
             ?>
@@ -372,7 +365,7 @@ function renderLetzteEintraegeZeilen($letzteEintraege, $eintragIdsMitOffenerAufg
                     <?php endif; ?>
                 </td>
                 <td style="padding:8px; white-space:nowrap;"><?= $laufendeNummerJeId[$le['id']] ?? '–' ?></td>
-                <td class="klickbare-zelle" data-href="eintrag_bearbeiten.php?id=<?= $le['id'] ?>" data-sort="<?= htmlspecialchars($le['zeitstempel']) ?>" style="padding:8px; white-space:nowrap; cursor:pointer;"><?= htmlspecialchars($zeitAnzeige) ?></td>
+                <td class="klickbare-zelle" data-href="eintrag_bearbeiten.php?id=<?= $le['id'] ?>" <?= datumZeitAttribute($le['zeitstempel']) ?> style="padding:8px; white-space:nowrap; cursor:pointer;"><?= datumZeitHtml($le['zeitstempel'], true) ?></td>
                 <td class="klickbare-zelle" data-href="eintrag_bearbeiten.php?id=<?= $le['id'] ?>" style="padding:8px; white-space:nowrap; cursor:pointer;"><?= htmlspecialchars($le['von']) ?></td>
                 <td class="klickbare-zelle" data-href="eintrag_bearbeiten.php?id=<?= $le['id'] ?>" style="padding:8px; white-space:nowrap; cursor:pointer;"><?= htmlspecialchars($le['an']) ?></td>
                 <td class="klickbare-zelle" data-href="eintrag_bearbeiten.php?id=<?= $le['id'] ?>" style="padding:8px; cursor:pointer;" data-filtertext="<?= htmlspecialchars($le['inhalt']) ?>"><?= htmlspecialchars(mb_strimwidth($le['inhalt'], 0, 120, '…')) ?></td>
@@ -393,14 +386,12 @@ function renderLetzteEintraegeZeilen($letzteEintraege, $eintragIdsMitOffenerAufg
                                 <?php foreach ($aufgabenDesEintrags as $a): ?>
                                     <?php $innereZebra = ($innererZaehler++ % 2 === 0) ? ' row-even' : ''; ?>
                                     <tr class="klickbare-zeile<?= $innereZebra ?>" data-href="aufgabe_bearbeiten.php?id=<?= $a['id'] ?>" style="border-bottom:1px solid #eee; cursor:pointer;">
-                                        <td style="padding:4px 8px 4px 0; white-space:nowrap; color:#6b6b6b;"><?= htmlspecialchars(str_replace('-', '.', substr($a['erstellt_am'], 0, 10)) . ' ' . substr($a['erstellt_am'], 11, 5)) ?></td>
+                                        <td style="padding:4px 8px 4px 0; white-space:nowrap; color:#6b6b6b;"><?= datumZeitHtml($a['erstellt_am']) ?></td>
                                         <td style="padding:4px 8px;"><?= htmlspecialchars($a['beschreibung']) ?></td>
                                         <td style="padding:4px 8px; white-space:nowrap;"><?= htmlspecialchars($a['stabsfunktion_kuerzel'] ?? '–') ?></td>
                                         <td style="padding:4px 8px; white-space:nowrap;<?= $a['prioritaet'] === 'hoch' ? ' color:#8b0000; font-weight:bold;' : '' ?>"><?= htmlspecialchars($a['prioritaet']) ?></td>
                                         <td style="padding:4px 8px; white-space:nowrap;"><?= htmlspecialchars($a['status']) ?></td>
-                                        <td style="padding:4px 0; white-space:nowrap;">
-                                            <?= $a['frist'] ? htmlspecialchars(str_replace('T', ' ', substr($a['frist'], 0, 16))) : '–' ?>
-                                        </td>
+                                        <td style="padding:4px 0; white-space:nowrap;"><?= datumZeitHtml($a['frist']) ?></td>
                                     </tr>
                                 <?php endforeach; ?>
                             </table>
@@ -511,8 +502,8 @@ require __DIR__ . '/includes/header.php';
         var index = aktuellerSort.index;
         var zeilen = datenZeilen();
         zeilen.sort(function (a, b) {
-            var zellA = a.children[index].textContent.trim().toLowerCase();
-            var zellB = b.children[index].textContent.trim().toLowerCase();
+            var zellA = (a.children[index].dataset.sort || a.children[index].textContent).trim().toLowerCase();
+            var zellB = (b.children[index].dataset.sort || b.children[index].textContent).trim().toLowerCase();
             if (zellA < zellB) return -1 * aktuellerSort.richtung;
             if (zellA > zellB) return 1 * aktuellerSort.richtung;
             return 0;
@@ -530,7 +521,8 @@ require __DIR__ . '/includes/header.php';
         datenZeilen().forEach(function (zeile) {
             var sichtbar = true;
             for (var index in filter) {
-                var text = zeile.children[index].textContent.toLowerCase();
+                var zelleF = zeile.children[index];
+                var text = (zelleF.dataset.filtertext || zelleF.textContent).toLowerCase();
                 if (text.indexOf(filter[index]) === -1) {
                     sichtbar = false;
                     break;

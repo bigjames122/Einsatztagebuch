@@ -108,9 +108,7 @@ function renderAufgabenZeilen($aufgaben) {
                 <td class="klickbare-zelle" data-href="aufgabe_bearbeiten.php?id=<?= $a['id'] ?>" style="padding:8px; max-width:360px; cursor:pointer;"><?= htmlspecialchars($a['beschreibung']) ?></td>
                 <td style="padding:8px; white-space:nowrap;"><?= htmlspecialchars($a['stabsfunktion_kuerzel'] ?? '–') ?></td>
                 <td style="padding:8px; white-space:nowrap;<?= $a['prioritaet'] === 'hoch' ? ' color:#8b0000; font-weight:bold;' : '' ?>"><?= htmlspecialchars($a['prioritaet']) ?></td>
-                <td style="padding:8px; white-space:nowrap;">
-                    <?= $a['frist'] ? htmlspecialchars(str_replace('T', ' ', substr($a['frist'], 0, 16))) : '–' ?>
-                </td>
+                <td style="padding:8px; white-space:nowrap;"<?= datumZeitAttribute($a['frist']) ?>><?= datumZeitHtml($a['frist']) ?></td>
                 <td style="padding:8px; white-space:nowrap;"><?= htmlspecialchars($a['status']) ?></td>
             </tr>
         <?php endforeach; ?>
@@ -221,8 +219,8 @@ require __DIR__ . '/includes/header.php';
         var index = aktuellerSort.index;
         var zeilen = datenZeilen();
         zeilen.sort(function (a, b) {
-            var zellA = a.children[index].textContent.trim().toLowerCase();
-            var zellB = b.children[index].textContent.trim().toLowerCase();
+            var zellA = (a.children[index].dataset.sort || a.children[index].textContent).trim().toLowerCase();
+            var zellB = (b.children[index].dataset.sort || b.children[index].textContent).trim().toLowerCase();
             if (zellA < zellB) return -1 * aktuellerSort.richtung;
             if (zellA > zellB) return 1 * aktuellerSort.richtung;
             return 0;
@@ -266,7 +264,8 @@ require __DIR__ . '/includes/header.php';
             }
             if (sichtbar) {
                 for (var index in filter) {
-                    var text = zeile.children[index].textContent.toLowerCase();
+                    var zelle = zeile.children[index];
+                    var text = (zelle.dataset.filtertext || zelle.textContent).toLowerCase();
                     if (text.indexOf(filter[index]) === -1) {
                         sichtbar = false;
                         break;

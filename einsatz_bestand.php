@@ -118,11 +118,6 @@ $personenListe->execute([$einsatzId]);
 $personenListe = $personenListe->fetchAll();
 
 require __DIR__ . '/includes/header.php';
-
-function formatZeit($ts) {
-    if (!$ts) { return '–'; }
-    return str_replace('-', '.', substr($ts, 0, 10)) . ' ' . substr($ts, 11, 5);
-}
 ?>
 
 <p>
@@ -184,8 +179,8 @@ function formatZeit($ts) {
             <tr class="<?= $zeilenzaehler++ % 2 === 0 ? 'row-even' : '' ?>" style="border-bottom:1px solid #f0f0f0;">
                 <td style="padding:8px;"><?= htmlspecialchars($p['name']) ?></td>
                 <td style="padding:8px;"><?= $p['status'] === 'angerueckt' ? 'eingetroffen' : 'eingerückt' ?></td>
-                <td style="padding:8px; white-space:nowrap;"><?= htmlspecialchars(formatZeit($p['angerueckt_am'])) ?></td>
-                <td style="padding:8px; white-space:nowrap;"><?= htmlspecialchars(formatZeit($p['abgerueckt_am'])) ?></td>
+                <td style="padding:8px; white-space:nowrap;"><?= datumZeitHtml($p['angerueckt_am']) ?></td>
+                <td style="padding:8px; white-space:nowrap;"><?= datumZeitHtml($p['abgerueckt_am']) ?></td>
                 <td style="padding:8px;">
                     <form method="post">
                         <input type="hidden" name="einsatz_id" value="<?= $einsatzId ?>">

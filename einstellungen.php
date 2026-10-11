@@ -81,7 +81,7 @@ require __DIR__ . '/includes/header.php';
     </form>
     <?php if ($info && $info['geaendert_von']): ?>
         <p class="sub" style="margin-top:12px;">
-            Zuletzt geändert am <?= htmlspecialchars(str_replace('-', '.', substr($info['geaendert_am'], 0, 10)) . ' ' . substr($info['geaendert_am'], 11, 5)) ?>
+            Zuletzt geändert am <?= htmlspecialchars(formatDatumZeit($info['geaendert_am'])) ?>
             von <?= htmlspecialchars($info['geaendert_von']) ?>.
         </p>
     <?php endif; ?>

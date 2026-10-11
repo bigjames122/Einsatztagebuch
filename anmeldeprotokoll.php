@@ -17,10 +17,6 @@ $eintraege = $pdo->query($sql)->fetchAll();
 $gesamtAnzahl = (int) $pdo->query("SELECT COUNT(*) FROM login_log")->fetchColumn();
 
 require __DIR__ . '/includes/header.php';
-
-function formatZeitLog($ts) {
-    return str_replace('-', '.', substr($ts, 0, 10)) . ' ' . substr($ts, 11, 8);
-}
 ?>
 
 <h1 style="font-size:18px; margin-bottom:16px;">Anmeldeprotokoll</h1>
@@ -41,7 +37,7 @@ function formatZeitLog($ts) {
         <?php $zeilenzaehler = 0; ?>
         <?php foreach ($eintraege as $e): ?>
             <tr class="<?= $zeilenzaehler++ % 2 === 0 ? 'row-even' : '' ?>" style="border-bottom:1px solid #f0f0f0;">
-                <td style="padding:8px; white-space:nowrap;"><?= htmlspecialchars(formatZeitLog($e['zeitpunkt'])) ?></td>
+                <td style="padding:8px; white-space:nowrap;"><?= datumZeitHtml($e['zeitpunkt'], false, true) ?></td>
                 <td style="padding:8px; white-space:nowrap;"><?= htmlspecialchars($e['benutzername']) ?></td>
                 <td style="padding:8px; white-space:nowrap;" title="<?= htmlspecialchars($e['user_agent'] ?? '') ?>">
                     <?= htmlspecialchars(browserGeraetAusUserAgent($e['user_agent'])) ?>

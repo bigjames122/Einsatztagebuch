@@ -152,7 +152,7 @@ if (!empty($eintraege)) {
         <td class="label">Einsatzort:</td>
         <td><?= htmlspecialchars($einsatz['ort'] ?? '–') ?></td>
         <td class="label">Beginn:</td>
-        <td><?= htmlspecialchars(str_replace('T', ' ', str_replace('-', '.', substr($einsatz['beginn'], 0, 10)) . substr($einsatz['beginn'], 10))) ?></td>
+        <td><?= htmlspecialchars(formatDatumZeit($einsatz['beginn'])) ?></td>
     </tr>
 </table>
 
@@ -172,7 +172,7 @@ if (!empty($eintraege)) {
             <?php $lfdNr++; ?>
             <tr>
                 <td><?= $lfdNr ?></td>
-                <td><?= htmlspecialchars(str_replace('-', '.', substr($e['zeitstempel'], 0, 10)) . ' ' . substr($e['zeitstempel'], 11, 5)) ?></td>
+                <td><?= datumZeitHtml($e['zeitstempel']) ?></td>
                 <td><?= htmlspecialchars($e['von']) ?></td>
                 <td><?= htmlspecialchars($e['an']) ?></td>
                 <td>
@@ -180,7 +180,7 @@ if (!empty($eintraege)) {
                     <?php if (!empty($aufgabenJeEintrag[$e['id']])): ?>
                         <?php foreach ($aufgabenJeEintrag[$e['id']] as $a): ?>
                             <div class="aufgabe-hinweis">
-                                Aufgabe (<?= htmlspecialchars(str_replace('-', '.', substr($a['erstellt_am'], 0, 10)) . ' ' . substr($a['erstellt_am'], 11, 5)) ?>,
+                                Aufgabe (<?= htmlspecialchars(formatDatumZeit($a['erstellt_am'])) ?>,
                                 <?= htmlspecialchars($a['stabsfunktion_kuerzel'] ?? '–') ?>,
                                 <span class="<?= $a['prioritaet'] === 'hoch' ? 'prio-hoch' : '' ?>"><?= htmlspecialchars($a['prioritaet']) ?></span>,
                                 <?= htmlspecialchars($a['status']) ?>): <?= htmlspecialchars($a['beschreibung']) ?>

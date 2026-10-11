@@ -341,11 +341,6 @@ if ($einsatz) {
 }
 
 require __DIR__ . '/includes/header.php';
-
-function formatZeitFz($ts) {
-    if (!$ts) { return '–'; }
-    return str_replace('-', '.', substr($ts, 0, 10)) . ' ' . substr($ts, 11, 5);
-}
 ?>
 
 <h1 style="font-size:18px; margin-bottom:16px;">Fahrzeuge / Einheiten</h1>
@@ -553,8 +548,8 @@ function formatZeitFz($ts) {
                         ?>
                     </td>
                     <td style="padding:8px;"><?= $z['status'] === 'angerueckt' ? 'eingetroffen' : 'eingerückt' ?></td>
-                    <td style="padding:8px; white-space:nowrap;"><?= htmlspecialchars(formatZeitFz($z['angerueckt_am'])) ?></td>
-                    <td style="padding:8px; white-space:nowrap;"><?= htmlspecialchars(formatZeitFz($z['abgerueckt_am'])) ?></td>
+                    <td style="padding:8px; white-space:nowrap;"><?= datumZeitHtml($z['angerueckt_am']) ?></td>
+                    <td style="padding:8px; white-space:nowrap;"><?= datumZeitHtml($z['abgerueckt_am']) ?></td>
                     <td style="padding:8px; white-space:nowrap;">
                         <a href="einsatz_fahrzeug_bearbeiten.php?id=<?= $z['id'] ?>" class="icon-btn" title="Mannschaftsstand/Ausstattung bearbeiten">✏️</a>
                         <form method="post" style="display:inline-block; margin-right:6px;">
