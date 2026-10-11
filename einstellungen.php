@@ -95,13 +95,13 @@ require __DIR__ . '/includes/header.php';
     <h2>Infoscreen ohne Anmeldung</h2>
     <p class="sub" style="margin-bottom:12px;">
         Von diesen IP-Adressen kann der Aufgaben-Infoscreen (auch die BAZ-Ansicht) ohne Anmeldung
-        aufgerufen werden, z. B. auf einem Bildschirm in der BAZ. Einzutragen ist die
-        <strong>öffentliche</strong> IP-Adresse des Internetanschlusses (nicht 192.168.…), eine pro Zeile.
-        IPv4-Bereiche sind als z. B. <code>203.0.113.0/24</code> möglich. Leer = Funktion aus.
+        aufgerufen werden, z. B. vom Infoscreen-PC in der BAZ. Eine Adresse pro Zeile,
+        z. B. <code>192.168.1.50</code>; Bereiche als <code>192.168.1.0/24</code>. Leer = Funktion aus.
     </p>
     <p class="sub" style="margin-bottom:12px;">
-        Achtung: Jedes Gerät hinter dieser Adresse (auch ein Gäste-WLAN am selben Anschluss) sieht dann die offenen Aufgaben.
-        Hat der Anschluss keine feste IP-Adresse, ändert sie sich ggf. regelmäßig und muss hier angepasst werden.
+        Interne Adressen (192.168.…, 10.…) funktionieren nur, wenn dieser Server im selben internen Netz steht.
+        Der Infoscreen-PC sollte eine feste interne IP-Adresse haben (im Router reservieren),
+        sonst kann sie sich ändern und hier muss nachgetragen werden.
     </p>
     <p style="margin-bottom:12px;">Deine aktuelle IP-Adresse: <code><?= htmlspecialchars($eigeneIp) ?></code></p>
     <form method="post">
