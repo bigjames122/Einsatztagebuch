@@ -70,7 +70,7 @@
             <div id="dashboardNavUnter" style="display:none;">
                 <a href="#" onclick="window.open('infoscreen_tagebuch.php', 'infoscreenTagebuch', 'width=' + screen.width + ',height=' + screen.height); return false;" style="padding-left:32px;">🖥️ Infoscreen Tagebuch</a>
                 <a href="#" onclick="window.open('infoscreen_aufgaben.php', 'infoscreenAufgaben', 'width=' + screen.width + ',height=' + screen.height); return false;" style="padding-left:32px;">🖥️ Infoscreen Aufgaben</a>
-                <a href="#" onclick="window.open('infoscreen_aufgaben.php?sachgebiet=BAZ', 'infoscreenAufgabenBaz', 'width=' + screen.width + ',height=' + screen.height); return false;" style="padding-left:32px;">🖥️ Infoscreen Aufgaben BAZ</a>
+                <a href="#" onclick="window.open('infoscreen_aufgaben.php?sachgebiet=BAZ', 'infoscreenAufgabenBaz', 'width=' + screen.width + ',height=' + screen.height); return false;" style="padding-left:32px;">🖥️ Infoscreen BAZ</a>
             </div>
         </div>
         <a href="tagebucheintraege.php" class="<?= basename($_SERVER['PHP_SELF']) === 'tagebucheintraege.php' ? 'active' : '' ?>">Tagebucheinträge</a>
