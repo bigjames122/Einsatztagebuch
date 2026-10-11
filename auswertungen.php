@@ -85,7 +85,7 @@ require __DIR__ . '/includes/header.php';
                 <td style="padding:8px; white-space:nowrap;"><?= htmlspecialchars($e['an']) ?></td>
                 <td style="padding:8px;"><?= htmlspecialchars(mb_strimwidth($e['inhalt'], 0, 140, '…')) ?></td>
                 <td style="padding:8px; white-space:nowrap;"><?= htmlspecialchars($e['flag_namen'] ?? '–') ?></td>
-                <td style="padding:8px; white-space:nowrap;"><?= htmlspecialchars($e['einsatz_kuerzel']) ?></td>
+                <td style="padding:8px; white-space:nowrap;"><?= einsatzKuerzelHtml($e['einsatz_kuerzel']) ?></td>
             </tr>
         <?php endforeach; ?>
         <?php if (empty($eintraege)): ?>

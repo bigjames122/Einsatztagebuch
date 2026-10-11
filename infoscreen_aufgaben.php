@@ -141,7 +141,7 @@ if (!isset($aufgaben)) {
             <?php foreach ($aufgaben as $a): ?>
                 <?php $istUeberfaellig = $a['frist'] && strtotime($a['frist']) < time(); ?>
                 <tr>
-                    <td class="einsatz"><?= htmlspecialchars($a['einsatz_kuerzel']) ?></td>
+                    <td class="einsatz"><?= einsatzKuerzelHtml($a['einsatz_kuerzel']) ?></td>
                     <td class="sachgebiet"><?= htmlspecialchars($a['stabsfunktion_kuerzel'] ?? '–') ?></td>
                     <td><?= htmlspecialchars($a['beschreibung']) ?></td>
                     <td class="<?= $a['prioritaet'] === 'hoch' ? 'prio-hoch' : '' ?>"><?= htmlspecialchars($a['prioritaet']) ?></td>

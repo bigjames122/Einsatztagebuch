@@ -52,6 +52,21 @@ function datumZeitHtml(?string $ts, bool $heuteNurZeit = false, bool $mitSekunde
 }
 
 /**
+ * Einsatz-Kürzel für Tabellen (bereits escaped): Beginnt es mit einem gültigen Datum
+ * JJJJMMTT (Regelfall "20261011-Hochwasser"), wird nach dem Datum umgebrochen:
+ * "20261011-" / "Hochwasser". Der Textinhalt bleibt dabei unverändert (nur <br>),
+ * damit Filter und Sortierung weiter funktionieren.
+ */
+function einsatzKuerzelHtml(?string $kuerzel): string {
+    $kuerzel = (string) $kuerzel;
+    if (preg_match('/^(\d{4})(\d{2})(\d{2})([-_.\/ ]?)(.+)$/u', $kuerzel, $m)
+        && checkdate((int) $m[2], (int) $m[3], (int) $m[1])) {
+        return htmlspecialchars($m[1] . $m[2] . $m[3] . $m[4]) . '<br>' . htmlspecialchars($m[5]);
+    }
+    return htmlspecialchars($kuerzel);
+}
+
+/**
  * Attribute für eine Tabellenzelle mit Datum: Sortierwert (ISO, sortiert korrekt als Text)
  * und Filtertext (einzeilig, damit z. B. "11.10.2026 14" beim Filtern findet). Bereits escaped.
  */

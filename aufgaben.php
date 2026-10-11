@@ -104,7 +104,7 @@ function renderAufgabenZeilen($aufgaben) {
             $zeilenzaehler++;
             ?>
             <tr class="aufgabe-zeile<?= $zebraKlasse ?>" data-einsatz-status="<?= htmlspecialchars($a['einsatz_status']) ?>" style="border-bottom:1px solid #f0f0f0;<?= $istUeberfaellig ? ' background:#fdecea;' : '' ?>">
-                <td class="klickbare-zelle" data-href="aufgabe_bearbeiten.php?id=<?= $a['id'] ?>" style="padding:8px; white-space:nowrap; cursor:pointer;"><?= htmlspecialchars($a['einsatz_kuerzel']) ?></td>
+                <td class="klickbare-zelle" data-href="aufgabe_bearbeiten.php?id=<?= $a['id'] ?>" style="padding:8px; white-space:nowrap; cursor:pointer;"><?= einsatzKuerzelHtml($a['einsatz_kuerzel']) ?></td>
                 <td class="klickbare-zelle" data-href="aufgabe_bearbeiten.php?id=<?= $a['id'] ?>" style="padding:8px; max-width:360px; cursor:pointer;"><?= htmlspecialchars($a['beschreibung']) ?></td>
                 <td style="padding:8px; white-space:nowrap;"><?= htmlspecialchars($a['stabsfunktion_kuerzel'] ?? '–') ?></td>
                 <td style="padding:8px; white-space:nowrap;<?= $a['prioritaet'] === 'hoch' ? ' color:#8b0000; font-weight:bold;' : '' ?>"><?= htmlspecialchars($a['prioritaet']) ?></td>

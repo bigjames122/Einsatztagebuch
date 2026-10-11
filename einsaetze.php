@@ -180,7 +180,7 @@ require __DIR__ . '/includes/header.php';
                             aria-expanded="false"
                             style="background:none; border:1px solid #ccc; border-radius:4px; width:24px; height:24px; cursor:pointer; line-height:1;">▸</button>
                 </td>
-                <td style="padding:8px;"><?= htmlspecialchars($e['kuerzel']) ?></td>
+                <td style="padding:8px; white-space:nowrap;"><?= einsatzKuerzelHtml($e['kuerzel']) ?></td>
                 <td style="padding:8px;"><?= htmlspecialchars($e['name']) ?></td>
                 <td style="padding:8px;"><?= htmlspecialchars($e['ort'] ?? '–') ?></td>
                 <td style="padding:8px; white-space:nowrap;"><?= datumZeitHtml($e['beginn']) ?></td>

@@ -152,7 +152,7 @@ function renderAuswertungTagebuchZeilen($eintraege, $eintragIdsMitOffenerAufgabe
                 <td class="klickbare-zelle" data-href="eintrag_bearbeiten.php?id=<?= $e['id'] ?>" style="padding:8px; white-space:nowrap; cursor:pointer;"><?= htmlspecialchars($e['von']) ?></td>
                 <td class="klickbare-zelle" data-href="eintrag_bearbeiten.php?id=<?= $e['id'] ?>" style="padding:8px; white-space:nowrap; cursor:pointer;"><?= htmlspecialchars($e['an']) ?></td>
                 <td class="klickbare-zelle" data-href="eintrag_bearbeiten.php?id=<?= $e['id'] ?>" style="padding:8px; cursor:pointer;" data-filtertext="<?= htmlspecialchars($e['inhalt']) ?>"><?= htmlspecialchars(mb_strimwidth($e['inhalt'], 0, 120, '…')) ?></td>
-                <td class="klickbare-zelle" data-href="eintrag_bearbeiten.php?id=<?= $e['id'] ?>" style="padding:8px; white-space:nowrap; cursor:pointer;"><?= htmlspecialchars($e['einsatz_kuerzel']) ?></td>
+                <td class="klickbare-zelle" data-href="eintrag_bearbeiten.php?id=<?= $e['id'] ?>" style="padding:8px; white-space:nowrap; cursor:pointer;"><?= einsatzKuerzelHtml($e['einsatz_kuerzel']) ?></td>
                 <?php if (darfAufgabeNachtraeglichErstellen()): ?>
                     <td style="padding:8px; white-space:nowrap;">
                         <a href="aufgabe_aus_eintrag.php?eintrag_id=<?= $e['id'] ?>" class="icon-btn" title="Aufgabe aus diesem Eintrag erstellen">➡️</a>
