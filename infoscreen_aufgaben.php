@@ -5,6 +5,9 @@ checkLogin();
 $pdo = getDB();
 $einsatzIds = zugreifbareEinsatzIds();
 
+// Optionaler Filter auf ein Sachgebiet, z. B. infoscreen_aufgaben.php?sachgebiet=BAZ
+$sachgebietFilter = trim($_GET['sachgebiet'] ?? '');
+
 $sql = "SELECT a.beschreibung, a.prioritaet, a.status, a.frist,
                e.kuerzel AS einsatz_kuerzel, sf.kuerzel AS stabsfunktion_kuerzel
         FROM aufgabe a
@@ -12,13 +15,17 @@ $sql = "SELECT a.beschreibung, a.prioritaet, a.status, a.frist,
         LEFT JOIN stabsfunktion sf ON sf.id = a.stabsfunktion_id
         WHERE a.status IN ('offen', 'in_bearbeitung') AND e.ist_bereitstellungsraum = 0";
 $params = [];
+if ($sachgebietFilter !== '') {
+    $sql .= " AND sf.kuerzel = ?";
+    $params[] = $sachgebietFilter;
+}
 if ($einsatzIds !== 'ALLE') {
     if (empty($einsatzIds)) {
         $aufgaben = [];
     } else {
         $ph = implode(',', array_fill(0, count($einsatzIds), '?'));
         $sql .= " AND a.einsatz_id IN ($ph)";
-        $params = $einsatzIds;
+        $params = array_merge($params, $einsatzIds);
     }
 }
 if (!isset($aufgaben)) {
@@ -33,7 +40,7 @@ if (!isset($aufgaben)) {
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="refresh" content="20">
-<title>Infoscreen – Offene Aufgaben</title>
+<title>Infoscreen – Offene Aufgaben<?= $sachgebietFilter !== '' ? ' ' . htmlspecialchars($sachgebietFilter) : '' ?></title>
 <style>
     * { box-sizing: border-box; }
     html, body {
@@ -99,7 +106,7 @@ if (!isset($aufgaben)) {
 <body>
 
 <div class="kopf">
-    <h1>📋 Offene Aufgaben – Live</h1>
+    <h1>📋 Offene Aufgaben<?= $sachgebietFilter !== '' ? ' ' . htmlspecialchars($sachgebietFilter) : '' ?> – Live</h1>
     <div style="display:flex; align-items:center; gap:20px;">
         <div class="uhr" id="uhrzeit"></div>
         <button id="vollbildBtn" type="button" onclick="document.documentElement.requestFullscreen().catch(function(){});">
@@ -109,7 +116,7 @@ if (!isset($aufgaben)) {
 </div>
 
 <?php if (empty($aufgaben)): ?>
-    <p class="keine">Keine offenen Aufgaben vorhanden.</p>
+    <p class="keine">Keine offenen Aufgaben<?= $sachgebietFilter !== '' ? ' für ' . htmlspecialchars($sachgebietFilter) : '' ?> vorhanden.</p>
 <?php else: ?>
     <table>
         <thead>

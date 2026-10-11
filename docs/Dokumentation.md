@@ -96,6 +96,8 @@ Rollenspezifisch:
 
 Tabellen mit Aufgaben-Bezug aktualisieren sich automatisch alle 20 Sekunden per AJAX (nur die Tabellenzeilen, offene Formulare bleiben unberührt).
 
+Unter dem Menüpunkt Dashboard gibt es Infoscreens für große Bildschirme (Vollbild, Neuladen alle 20 Sekunden): Tagebuch, offene Aufgaben und offene Aufgaben BAZ. Der BAZ-Infoscreen ist `infoscreen_aufgaben.php?sachgebiet=BAZ`; über den Parameter `sachgebiet` lässt sich der Aufgaben-Infoscreen auf jedes Sachgebiets-Kürzel filtern.
+
 ### 6.3 Einsätze (`einsaetze.php`, `einsatz_bearbeiten.php`)
 Anlegen/Bearbeiten mit Leaflet-Karte: Adresssuche, Klick auf Karte oder Marker-Verschieben setzt Koordinaten *und* schreibt die Adresse per Rückwärts-Geocoding zurück ins Ortsfeld. Kürzel wird beim Tippen des Namens live vorbelegt (`JJJJMMDD-Name`). Status aktiv/beendet/archiviert; das Setzen auf "beendet" ist Admin/CdS vorbehalten und schließt automatisch alle offenen Aufgaben des Einsatzes (mit Tagebuch-Dokumentation und Statusverlauf-Eintrag).
 
