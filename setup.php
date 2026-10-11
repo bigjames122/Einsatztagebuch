@@ -222,8 +222,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$istAbschluss) {
             )",
             "CREATE TABLE IF NOT EXISTS tagebuch_flag (
                 id INT AUTO_INCREMENT PRIMARY KEY,
-                name VARCHAR(50) NOT NULL UNIQUE
+                name VARCHAR(50) NOT NULL UNIQUE,
+                aktiv BOOLEAN NOT NULL DEFAULT TRUE,
+                reihenfolge INT NOT NULL DEFAULT 0,
+                systemschluessel VARCHAR(30) NULL UNIQUE
             )",
+            // Migration: Flags verwaltbar (deaktivieren, sortieren) und vom Programm
+            // benötigte Flags über einen festen Schlüssel statt über den Namen finden.
+            "ALTER TABLE tagebuch_flag ADD COLUMN aktiv BOOLEAN NOT NULL DEFAULT TRUE",
+            "ALTER TABLE tagebuch_flag ADD COLUMN reihenfolge INT NOT NULL DEFAULT 0",
+            "ALTER TABLE tagebuch_flag ADD COLUMN systemschluessel VARCHAR(30) NULL UNIQUE",
             "CREATE TABLE IF NOT EXISTS tagebucheintrag_flag (
                 tagebucheintrag_id INT NOT NULL,
                 flag_id INT NOT NULL,
@@ -383,22 +391,42 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$istAbschluss) {
             $schemaFehler[] = "Einstellung alle_einsaetze_gesperrt: " . $e->getMessage();
         }
 
-        // --- Tagebuch-Flags anlegen, falls noch nicht vorhanden -----------------
+        // --- Tagebuch-Flags --------------------------------------------------------
+        // Standard-Flags nur bei leerer Tabelle (Neuinstallation). Danach pflegt der
+        // Admin die Flags unter "Flags verwalten" - sonst kämen gelöschte Flags bei
+        // jedem Setup-Lauf zurück.
+        // [Name, Systemschlüssel] - Flags mit Systemschlüssel setzt das Programm selbst.
         $flagsSeed = [
-            'Presse',
-            'Schaden - Objekt',
-            'Schaden - Fahrzeug',
-            'Schaden - Person',
-            'Lage',
-            'Personal',
+            ['Presse', null],
+            ['Schaden - Objekt', null],
+            ['Schaden - Fahrzeug', null],
+            ['Schaden - Person', null],
+            ['Lage', null],
+            ['Personal', 'personal'],
         ];
-        foreach ($flagsSeed as $flagName) {
-            try {
-                $pdo->prepare("INSERT IGNORE INTO tagebuch_flag (name) VALUES (?)")
-                    ->execute([$flagName]);
-            } catch (PDOException $e) {
-                $schemaFehler[] = "Flag {$flagName}: " . $e->getMessage();
+        try {
+            $flagsVorhanden = (int) $pdo->query("SELECT COUNT(*) FROM tagebuch_flag")->fetchColumn() > 0;
+            if (!$flagsVorhanden) {
+                foreach ($flagsSeed as $i => [$flagName, $schluessel]) {
+                    $pdo->prepare("INSERT IGNORE INTO tagebuch_flag (name, reihenfolge, systemschluessel) VALUES (?, ?, ?)")
+                        ->execute([$flagName, $i + 1, $schluessel]);
+                }
+            } else {
+                // Bestehende Installation: Systemschlüssel für "Personal" nachtragen, falls noch keiner vergeben ist
+                if (!$pdo->query("SELECT COUNT(*) FROM tagebuch_flag WHERE systemschluessel = 'personal'")->fetchColumn()) {
+                    $pdo->prepare("UPDATE tagebuch_flag SET systemschluessel = 'personal' WHERE name = 'Personal'")->execute();
+                }
+                // Reihenfolge einmalig alphabetisch vorbelegen, solange noch keine vergeben ist
+                if (!$pdo->query("SELECT COUNT(*) FROM tagebuch_flag WHERE reihenfolge <> 0")->fetchColumn()) {
+                    $ids = $pdo->query("SELECT id FROM tagebuch_flag ORDER BY name")->fetchAll(PDO::FETCH_COLUMN);
+                    $stmtR = $pdo->prepare("UPDATE tagebuch_flag SET reihenfolge = ? WHERE id = ?");
+                    foreach ($ids as $i => $id) {
+                        $stmtR->execute([$i + 1, $id]);
+                    }
+                }
             }
+        } catch (PDOException $e) {
+            $schemaFehler[] = 'Tagebuch-Flags: ' . $e->getMessage();
         }
 
         // --- Fahrzeug-Eigenschaften (erweiterbar) ---------------------------------

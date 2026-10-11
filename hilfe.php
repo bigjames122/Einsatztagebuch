@@ -65,6 +65,7 @@ require __DIR__ . '/includes/header.php';
 <div class="card-full" id="auswertungen">
     <h2>Auswertung Flags</h2>
     <p>Zeigt alle Tagebucheinträge über sämtliche Einsätze, filterbar nach den gesetzten Flags. Mehrere Flags gleichzeitig ausgewählt zeigen alle Einträge, die <strong>mindestens eines</strong> davon haben. Export als CSV oder als druckoptimierte Ansicht (über den Browser-Druckdialog als PDF speicherbar).</p>
+    <p><strong>Flags verwalten</strong> (nur Admin): Flags anlegen, umbenennen, sortieren und deaktivieren. Deaktivierte Flags sind bei neuen Einträgen nicht mehr wählbar, bleiben aber bei bestehenden Einträgen und in der Auswertung erhalten. Löschen geht nur bei Flags, die noch nie verwendet wurden. Das Flag „Personal“ (⚙️ System) setzt das Programm automatisch – es kann umbenannt, aber nicht gelöscht werden.</p>
 </div>
 
 <div class="card-full" id="bericht">

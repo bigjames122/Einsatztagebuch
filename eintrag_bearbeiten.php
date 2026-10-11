@@ -37,11 +37,12 @@ if (!$hatZugriff) {
     exit;
 }
 
-$flags = $pdo->query("SELECT id, name FROM tagebuch_flag ORDER BY name")->fetchAll();
-
 $stmtF = $pdo->prepare("SELECT flag_id FROM tagebucheintrag_flag WHERE tagebucheintrag_id = ?");
 $stmtF->execute([$eintragId]);
 $zugewieseneFlagIds = array_map('intval', array_column($stmtF->fetchAll(), 'flag_id'));
+
+// Aktive Flags plus die bereits zugewiesenen (auch wenn inzwischen deaktiviert)
+$flags = ladeFlags($pdo, true, $zugewieseneFlagIds);
 
 $erfolg = '';
 
@@ -97,7 +98,7 @@ require __DIR__ . '/includes/header.php';
                     <label style="white-space:nowrap;">
                         <input type="checkbox" name="flag_ids[]" value="<?= $f['id'] ?>"
                             <?= in_array((int) $f['id'], $zugewieseneFlagIds, true) ? 'checked' : '' ?>>
-                        <?= htmlspecialchars($f['name']) ?>
+                        <?= htmlspecialchars($f['name']) ?><?= !$f['aktiv'] ? ' <span class="sub">(inaktiv)</span>' : '' ?>
                     </label>
                 <?php endforeach; ?>
             </div>

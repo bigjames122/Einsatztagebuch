@@ -124,6 +124,8 @@ Admin-only. Personen (bestehend oder per Schnellanlage neu) einem Einsatz zuweis
 ### 6.8 Auswertung Flags (`auswertungen.php`, `auswertung_export.php`, `auswertung_export_pdf.php`)
 Einsatzübergreifende Auswertung aller Tagebucheinträge nach Flags, mit additiver Mehrfachauswahl (mehrere Flags = Vereinigungsmenge). Export als CSV oder als druckoptimierte Querformat-Ansicht (Browser-Druckdialog → "Als PDF speichern", da eine serverseitige PDF-Bibliothek auf dem Hosting nicht ohne Weiteres verfügbar ist).
 
+**Flags verwalten** (`flags_verwalten.php`, admin-only): Flags (`tagebuch_flag`) anlegen, umbenennen, sortieren (`reihenfolge`), aktivieren/deaktivieren (`aktiv`). Deaktivierte Flags sind bei neuen Einträgen nicht wählbar, bleiben aber bei bestehenden Einträgen, in `eintrag_bearbeiten.php` (als „inaktiv“) und in der Auswertung sichtbar. Löschen nur bei nie verwendeten Flags, damit das Tagebuch lückenlos bleibt. Flags, die das Programm selbst setzt, haben einen `systemschluessel` (derzeit `personal`) und werden darüber statt über den Namen gefunden (`systemFlagId()` in `includes/flags.php`) – umbenennbar, nicht löschbar. Flags werden zentral über `ladeFlags()` geladen. `setup.php` legt die Standard-Flags nur bei leerer Tabelle an.
+
 ### 6.9 Einsatzbericht (`einsatzbericht.php`)
 Druckoptimiertes Einzeldokument je Einsatz (Kopfdaten, alle Tagebucheinträge **chronologisch nach taktischer Uhrzeit**, ausgelöste Aufgaben direkt beim jeweiligen Eintrag). Bewusst anders sortiert als die interaktiven Ansichten (siehe 7.2), da ein offizielles Dokument die taktische Zeitfolge abbilden soll.
 

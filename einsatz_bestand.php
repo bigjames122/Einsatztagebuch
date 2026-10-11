@@ -13,9 +13,7 @@ function dokumentierePersonalImTagebuch(PDO $pdo, int $einsatzId, int $benutzerI
     )->execute([$einsatzId, $benutzerId, $text]);
     $eintragId = (int) $pdo->lastInsertId();
 
-    $stmtFlag = $pdo->prepare("SELECT id FROM tagebuch_flag WHERE name = 'Personal'");
-    $stmtFlag->execute();
-    $flagId = $stmtFlag->fetchColumn();
+    $flagId = systemFlagId($pdo, 'personal', 'Personal');
     if ($flagId) {
         $pdo->prepare("INSERT INTO tagebucheintrag_flag (tagebucheintrag_id, flag_id) VALUES (?, ?)")
             ->execute([$eintragId, (int) $flagId]);

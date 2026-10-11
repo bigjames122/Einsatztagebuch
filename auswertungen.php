@@ -5,7 +5,8 @@ checkLogin();
 $pdo = getDB();
 $einsatzIds = zugreifbareEinsatzIds(); // 'ALLE' oder Array erlaubter Einsatz-IDs
 
-$flags = $pdo->query("SELECT id, name FROM tagebuch_flag ORDER BY name")->fetchAll();
+// Für die Auswertung alle Flags, auch deaktivierte (ältere Einträge können sie tragen)
+$flags = ladeFlags($pdo, false);
 
 $sql = "SELECT te.id, te.zeitstempel, te.von, te.an, te.inhalt,
                e.id AS einsatz_id, e.kuerzel AS einsatz_kuerzel,
@@ -53,7 +54,7 @@ require __DIR__ . '/includes/header.php';
             <?php foreach ($flags as $f): ?>
                 <button type="button" class="flag-pill" data-flag-id="<?= $f['id'] ?>"
                         style="padding:7px 14px; border:1px solid #ccc; border-radius:20px; background:#fff; cursor:pointer; font-size:13px;">
-                    <?= htmlspecialchars($f['name']) ?>
+                    <?= htmlspecialchars($f['name']) ?><?= !$f['aktiv'] ? ' (inaktiv)' : '' ?>
                 </button>
             <?php endforeach; ?>
         </div>

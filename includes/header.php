@@ -43,6 +43,7 @@
             'benutzer.php' => 'benutzer',
             'benutzer_bearbeiten.php' => 'benutzer',
             'einstellungen.php' => 'einstellungen',
+            'flags_verwalten.php' => 'auswertungen',
         ];
         $aktuelleSeite = basename($_SERVER['PHP_SELF']);
         $hilfeZiel = 'hilfe.php' . (isset($hilfeAnker[$aktuelleSeite]) ? '#' . $hilfeAnker[$aktuelleSeite] : '');
@@ -96,6 +97,7 @@
         <a href="auswertungen.php" class="<?= basename($_SERVER['PHP_SELF']) === 'auswertungen.php' ? 'active' : '' ?>">Auswertung Flags</a>
         <?php if (isAdmin()): ?>
         <a href="benutzer.php" class="<?= basename($_SERVER['PHP_SELF']) === 'benutzer.php' || basename($_SERVER['PHP_SELF']) === 'benutzer_bearbeiten.php' ? 'active' : '' ?>">Benutzer &amp; Rollen</a>
+        <a href="flags_verwalten.php" class="<?= basename($_SERVER['PHP_SELF']) === 'flags_verwalten.php' ? 'active' : '' ?>">Flags verwalten</a>
         <a href="einstellungen.php" class="<?= basename($_SERVER['PHP_SELF']) === 'einstellungen.php' ? 'active' : '' ?>">Grundeinstellungen</a>
         <?php /* Menüpunkt "Anmeldeprotokoll" bewusst ausgeblendet, bis geklärt ist,
                  ob das jemand sehen soll. Seite selbst bleibt admin-only unter

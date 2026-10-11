@@ -90,7 +90,7 @@ if ($einsatzIds === 'ALLE' || !empty($einsatzIds)) {
     $stmtEinsaetzeForm->execute($paramsEinsaetzeForm);
     $einsaetzeFuerFormular = $stmtEinsaetzeForm->fetchAll();
 }
-$flagsFuerFormular = $pdo->query("SELECT id, name FROM tagebuch_flag ORDER BY name")->fetchAll();
+$flagsFuerFormular = ladeFlags($pdo);
 $stabsfunktionenFuerFormular = $pdo->query("SELECT id, kuerzel, bezeichnung FROM stabsfunktion ORDER BY kuerzel")->fetchAll();
 
 /**

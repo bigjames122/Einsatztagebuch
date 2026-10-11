@@ -199,9 +199,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             )->execute([$einsatzId, $_SESSION['benutzer_id'], $text]);
             $neuerEintragId = (int) $pdo->lastInsertId();
 
-            $stmtFlag = $pdo->prepare("SELECT id FROM tagebuch_flag WHERE name = 'Personal'");
-            $stmtFlag->execute();
-            $flagId = $stmtFlag->fetchColumn();
+            $flagId = systemFlagId($pdo, 'personal', 'Personal');
             if ($flagId) {
                 $pdo->prepare("INSERT INTO tagebucheintrag_flag (tagebucheintrag_id, flag_id) VALUES (?, ?)")
                     ->execute([$neuerEintragId, (int) $flagId]);
