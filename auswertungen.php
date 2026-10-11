@@ -84,7 +84,7 @@ require __DIR__ . '/includes/header.php';
                 <td style="padding:8px; white-space:nowrap;"><?= datumZeitHtml($e['zeitstempel']) ?></td>
                 <td style="padding:8px; white-space:nowrap;"><?= htmlspecialchars($e['von']) ?></td>
                 <td style="padding:8px; white-space:nowrap;"><?= htmlspecialchars($e['an']) ?></td>
-                <td style="padding:8px;"><?= tagebuchInhaltHtml($e['inhalt'], 140) ?></td>
+                <td style="padding:8px;"><?= tagebuchInhaltHtml($e['inhalt']) ?></td>
                 <td style="padding:8px; white-space:nowrap;"><?= htmlspecialchars($e['flag_namen'] ?? '–') ?></td>
                 <td style="padding:8px; white-space:nowrap;"<?= einsatzKuerzelAttribute($e['einsatz_kuerzel']) ?>><?= einsatzKuerzelHtml($e['einsatz_kuerzel']) ?></td>
             </tr>

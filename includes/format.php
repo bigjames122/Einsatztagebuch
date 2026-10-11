@@ -71,13 +71,10 @@ function einsatzKuerzelHtml(?string $kuerzel): string {
  * Automatische Aufgaben-Einträge ("Aufgabe #13 …", "Aufgabe #13 erledigt …") bekommen
  * ein farbiges Etikett mit Symbol, die Zeile "aus Tagebucheintrag #…" wird dezent dargestellt.
  * Der gespeicherte Text bleibt unverändert reiner Text.
- * $maxZeichen: optional kürzen (Listen).
+ * Bewusst KEINE Kürzung: Im Tagebuch muss immer der vollständige Eintrag sichtbar sein.
  */
-function tagebuchInhaltHtml(?string $inhalt, ?int $maxZeichen = null): string {
+function tagebuchInhaltHtml(?string $inhalt): string {
     $text = (string) $inhalt;
-    if ($maxZeichen !== null) {
-        $text = mb_strimwidth($text, 0, $maxZeichen, '…');
-    }
     if (!preg_match('/^Aufgabe #\d+( erledigt)?/u', $text, $m)) {
         return nl2br(htmlspecialchars($text));
     }

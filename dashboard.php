@@ -352,7 +352,7 @@ function renderLetzteEintraegeZeilen($letzteEintraege, $eintragIdsMitOffenerAufg
                 <td class="klickbare-zelle" data-href="eintrag_bearbeiten.php?id=<?= $le['id'] ?>" <?= datumZeitAttribute($le['zeitstempel']) ?> style="padding:8px; white-space:nowrap; cursor:pointer;"><?= datumZeitHtml($le['zeitstempel'], true) ?></td>
                 <td class="klickbare-zelle" data-href="eintrag_bearbeiten.php?id=<?= $le['id'] ?>" style="padding:8px; white-space:nowrap; cursor:pointer;"><?= htmlspecialchars($le['von']) ?></td>
                 <td class="klickbare-zelle" data-href="eintrag_bearbeiten.php?id=<?= $le['id'] ?>" style="padding:8px; white-space:nowrap; cursor:pointer;"><?= htmlspecialchars($le['an']) ?></td>
-                <td class="klickbare-zelle" data-href="eintrag_bearbeiten.php?id=<?= $le['id'] ?>" style="padding:8px; cursor:pointer;" data-filtertext="<?= htmlspecialchars($le['inhalt']) ?>"><?= tagebuchInhaltHtml($le['inhalt'], 120) ?></td>
+                <td class="klickbare-zelle" data-href="eintrag_bearbeiten.php?id=<?= $le['id'] ?>" style="padding:8px; cursor:pointer;" data-filtertext="<?= htmlspecialchars($le['inhalt']) ?>"><?= tagebuchInhaltHtml($le['inhalt']) ?></td>
                 <td class="klickbare-zelle" data-href="eintrag_bearbeiten.php?id=<?= $le['id'] ?>" style="padding:8px; white-space:nowrap; cursor:pointer;"<?= einsatzKuerzelAttribute($le['einsatz_kuerzel']) ?>><?= einsatzKuerzelHtml($le['einsatz_kuerzel']) ?></td>
                 <?php if (darfAufgabeNachtraeglichErstellen()): ?>
                     <td style="padding:8px; white-space:nowrap;">
@@ -416,7 +416,7 @@ require __DIR__ . '/includes/header.php';
                     <?php $stundenHer = max(0, floor((time() - strtotime($a['erstellt_am'])) / 3600)); ?>
                     <li style="padding:7px 0; border-top:1px solid #f0f0f0;">
                         <a href="aufgabe_bearbeiten.php?id=<?= $a['id'] ?>" style="color:#333; font-size:14px;">
-                            <?= htmlspecialchars(mb_strimwidth($a['beschreibung'], 0, 70, '…')) ?>
+                            <?= nl2br(htmlspecialchars($a['beschreibung'])) ?>
                         </a>
                         <div class="sub" style="font-size:12px;"><?= htmlspecialchars($a['einsatz_kuerzel']) ?> · vor <?= $stundenHer ?> Std erstellt</div>
                     </li>
