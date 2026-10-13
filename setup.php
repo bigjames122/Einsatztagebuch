@@ -113,7 +113,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$istAbschluss) {
         $statements = [
             "CREATE TABLE IF NOT EXISTS stabsfunktion (
                 id INT AUTO_INCREMENT PRIMARY KEY,
-                kuerzel VARCHAR(4) NOT NULL UNIQUE,
+                kuerzel VARCHAR(10) NOT NULL UNIQUE,
                 bezeichnung VARCHAR(100) NOT NULL
             )",
             "CREATE TABLE IF NOT EXISTS person (
@@ -295,6 +295,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$istAbschluss) {
             "ALTER TABLE tagebucheintrag ADD COLUMN von VARCHAR(150) NULL",
             "ALTER TABLE tagebucheintrag ADD COLUMN an VARCHAR(150) NULL",
             "ALTER TABLE tagebucheintrag MODIFY kategorie VARCHAR(30) NULL",
+            // Sachgebiets-Kürzel sind frei pflegbar (Einstellungen) - mehr Platz als die ursprünglichen 4 Zeichen
+            "ALTER TABLE stabsfunktion MODIFY kuerzel VARCHAR(10) NOT NULL",
+            // Geschützte Sachgebiete (S1-S6): Kürzel fix und nicht löschbar, das Programm verweist darauf
+            "ALTER TABLE stabsfunktion ADD COLUMN geschuetzt BOOLEAN NOT NULL DEFAULT FALSE",
             "CREATE TABLE IF NOT EXISTS aufgabe (
                 id INT AUTO_INCREMENT PRIMARY KEY,
                 einsatz_id INT NOT NULL,
@@ -402,7 +406,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$istAbschluss) {
             $schemaFehler[] = 'Migration Aufgabenverlauf: ' . $e->getMessage();
         }
 
-        // --- Stabsfunktionen (Sachgebiete) anlegen, falls noch nicht vorhanden ---
+        // --- Stabsfunktionen (Sachgebiete) ---
+        // Standard-Sachgebiete nur bei leerer Tabelle (Neuinstallation). Danach pflegen
+        // Admin/Chef des Stabes die Liste unter "Sachgebiete" (Einstellungen) - sonst
+        // kämen gelöschte oder umbenannte Sachgebiete bei jedem Setup-Lauf zurück.
         $stabsfunktionenSeed = [
             ['S1', 'Sachgebiet 1 Personal'],
             ['S2', 'Sachgebiet 2 Lage'],
@@ -414,13 +421,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$istAbschluss) {
             ['BAZ', 'Bereichsalarmzentrale'],
             ['MSSt', 'Meldesammelstelle'],
         ];
-        foreach ($stabsfunktionenSeed as [$kuerzel, $bezeichnung]) {
-            try {
-                $pdo->prepare("INSERT IGNORE INTO stabsfunktion (kuerzel, bezeichnung) VALUES (?, ?)")
-                    ->execute([$kuerzel, $bezeichnung]);
-            } catch (PDOException $e) {
-                $schemaFehler[] = "Stabsfunktion {$kuerzel}: " . $e->getMessage();
+        try {
+            if ((int) $pdo->query("SELECT COUNT(*) FROM stabsfunktion")->fetchColumn() === 0) {
+                foreach ($stabsfunktionenSeed as [$kuerzel, $bezeichnung]) {
+                    $pdo->prepare("INSERT IGNORE INTO stabsfunktion (kuerzel, bezeichnung) VALUES (?, ?)")
+                        ->execute([$kuerzel, $bezeichnung]);
+                }
             }
+            // S1-S6 müssen immer existieren und sind geschützt (auch bei bestehenden Installationen).
+            // Eine vorhandene, geänderte Bezeichnung bleibt unangetastet.
+            foreach ($stabsfunktionenSeed as [$kuerzel, $bezeichnung]) {
+                if (preg_match('/^S[1-6]$/', $kuerzel)) {
+                    $pdo->prepare("INSERT IGNORE INTO stabsfunktion (kuerzel, bezeichnung) VALUES (?, ?)")
+                        ->execute([$kuerzel, $bezeichnung]);
+                    $pdo->prepare("UPDATE stabsfunktion SET geschuetzt = TRUE WHERE kuerzel = ?")
+                        ->execute([$kuerzel]);
+                }
+            }
+        } catch (PDOException $e) {
+            $schemaFehler[] = 'Stabsfunktionen: ' . $e->getMessage();
         }
 
         // --- Grundeinstellungen anlegen, falls noch nicht vorhanden --------------

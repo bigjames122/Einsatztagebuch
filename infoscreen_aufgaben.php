@@ -11,7 +11,7 @@ $sachgebietFilter = trim($_GET['sachgebiet'] ?? '');
 // alle anderen Ansichten verlangen wie gewohnt die Anmeldung.
 if (!empty($_SESSION['benutzer_id'])) {
     $einsatzIds = zugreifbareEinsatzIds();
-} elseif ($sachgebietFilter === 'BAZ' && infoscreenOhneLoginErlaubt($pdo)) {
+} elseif ($sachgebietFilter === 'BAZ' && sachgebietBazVorhanden($pdo) && infoscreenOhneLoginErlaubt($pdo)) {
     $einsatzIds = infoscreenEinsatzIdsOhneLogin($pdo);
 } else {
     checkLogin();

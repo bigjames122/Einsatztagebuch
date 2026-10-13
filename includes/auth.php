@@ -253,6 +253,25 @@ function darfFahrzeugeigenschaftenVerwalten(): bool {
     return isAdmin() || hatRolle('Chef des Stabes');
 }
 
+/** Wer darf die Sachgebiete (Stabsfunktionen) pflegen: ausschließlich Admin und Chef des Stabes. */
+function darfSachgebieteVerwalten(): bool {
+    return isAdmin() || hatRolle('Chef des Stabes');
+}
+
+/**
+ * Gibt es ein Sachgebiet "BAZ"? Nur dann stehen die BAZ-Funktionen (Infoscreen BAZ,
+ * Freigabe ohne Anmeldung) zur Verfügung - die Behördenversion hat dieses Sachgebiet nicht.
+ */
+function sachgebietBazVorhanden(PDO $pdo): bool {
+    static $vorhanden = null;
+    if ($vorhanden === null) {
+        $stmt = $pdo->prepare("SELECT 1 FROM stabsfunktion WHERE kuerzel = 'BAZ'");
+        $stmt->execute();
+        $vorhanden = (bool) $stmt->fetchColumn();
+    }
+    return $vorhanden;
+}
+
 /** Wer darf nachträglich aus einem bestehenden Tagebucheintrag eine Aufgabe erstellen. */
 function darfAufgabeNachtraeglichErstellen(): bool {
     return isAdmin() || hatRolle('Chef des Stabes');

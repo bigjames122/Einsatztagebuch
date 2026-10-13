@@ -69,6 +69,11 @@ require __DIR__ . '/includes/header.php';
     <p><strong>Flags verwalten</strong> (im Menü unter „Einstellungen“, nur Admin): Flags anlegen, umbenennen, sortieren und deaktivieren. Deaktivierte Flags sind bei neuen Einträgen nicht mehr wählbar, bleiben aber bei bestehenden Einträgen und in der Auswertung erhalten. Löschen geht nur bei Flags, die noch nie verwendet wurden. Das Flag „Personal“ (⚙️ System) setzt das Programm automatisch – es kann umbenannt, aber nicht gelöscht werden.</p>
 </div>
 
+<div class="card-full" id="sachgebiete">
+    <h2>Sachgebiete</h2>
+    <p><strong>Sachgebiete</strong> (im Menü unter „Einstellungen“, nur Admin und Chef des Stabes): Kürzel und Bezeichnung der Sachgebiete anlegen und ändern, damit das Programm zur jeweiligen Organisation passt. Gelöscht werden können nur Sachgebiete, die keinem Benutzer und keiner Aufgabe zugeordnet sind. S1 bis S6 sind geschützt (Kürzel fest, nicht löschbar, Bezeichnung änderbar). Das Sachgebiet „BAZ“ schaltet den Infoscreen BAZ frei – gibt es dieses nicht, stehen diese Funktionen nicht zur Verfügung. Die Zuordnung zu Benutzern erfolgt unter „Benutzer &amp; Rollen“.</p>
+</div>
+
 <div class="card-full" id="bericht">
     <h2>Einsatzbericht</h2>
     <p>Über das 📄-Icon bei einem Einsatz aufrufbar. Zeigt alle Tagebucheinträge dieses einen Einsatzes chronologisch nach taktischer Uhrzeit (bewusst anders als die übrigen Listen, die nach Eingabereihenfolge sortieren), inklusive der jeweils ausgelösten Aufgaben direkt beim betreffenden Eintrag. Über den Browser-Druckdialog als PDF speicherbar.</p>

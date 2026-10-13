@@ -44,6 +44,7 @@
             'benutzer_bearbeiten.php' => 'benutzer',
             'einstellungen.php' => 'einstellungen',
             'flags_verwalten.php' => 'auswertungen',
+            'sachgebiete_verwalten.php' => 'sachgebiete',
         ];
         $aktuelleSeite = basename($_SERVER['PHP_SELF']);
         $hilfeZiel = 'hilfe.php' . (isset($hilfeAnker[$aktuelleSeite]) ? '#' . $hilfeAnker[$aktuelleSeite] : '');
@@ -70,7 +71,9 @@
             <div id="dashboardNavUnter" style="display:none;">
                 <a href="#" onclick="window.open('infoscreen_tagebuch.php', 'infoscreenTagebuch', 'width=' + screen.width + ',height=' + screen.height); return false;" style="padding-left:32px;">🖥️ Infoscreen Tagebuch</a>
                 <a href="#" onclick="window.open('infoscreen_aufgaben.php', 'infoscreenAufgaben', 'width=' + screen.width + ',height=' + screen.height); return false;" style="padding-left:32px;">🖥️ Infoscreen Aufgaben</a>
+                <?php if (sachgebietBazVorhanden(getDB())): ?>
                 <a href="#" onclick="window.open('infoscreen_aufgaben.php?sachgebiet=BAZ', 'infoscreenAufgabenBaz', 'width=' + screen.width + ',height=' + screen.height); return false;" style="padding-left:32px;">🖥️ Infoscreen BAZ</a>
+                <?php endif; ?>
             </div>
         </div>
         <a href="tagebucheintraege.php" class="<?= basename($_SERVER['PHP_SELF']) === 'tagebucheintraege.php' ? 'active' : '' ?>">Tagebucheinträge</a>
@@ -100,7 +103,7 @@
         <?php if (darfFahrzeugeigenschaftenVerwalten()): ?>
         <?php
         // Admin: alle Einstellungen. Chef des Stabes: nur Fahrzeugeigenschaften.
-        $einstellungenSeiten = ['einstellungen.php', 'flags_verwalten.php', 'fahrzeug_eigenschaften.php'];
+        $einstellungenSeiten = ['einstellungen.php', 'flags_verwalten.php', 'fahrzeug_eigenschaften.php', 'sachgebiete_verwalten.php'];
         $aufEinstellungenSeite = in_array(basename($_SERVER['PHP_SELF']), $einstellungenSeiten, true);
         $einstellungenZiel = isAdmin() ? 'einstellungen.php' : 'fahrzeug_eigenschaften.php';
         ?>
@@ -114,6 +117,7 @@
             </div>
             <div id="einstellungenNavUnter" style="<?= $aufEinstellungenSeite ? '' : 'display:none;' ?>">
                 <a href="fahrzeug_eigenschaften.php" class="<?= basename($_SERVER['PHP_SELF']) === 'fahrzeug_eigenschaften.php' ? 'active' : '' ?>" style="padding-left:32px;">Fahrzeugeigenschaften</a>
+                <a href="sachgebiete_verwalten.php" class="<?= basename($_SERVER['PHP_SELF']) === 'sachgebiete_verwalten.php' ? 'active' : '' ?>" style="padding-left:32px;">Sachgebiete</a>
                 <?php if (isAdmin()): ?>
                 <a href="flags_verwalten.php" class="<?= basename($_SERVER['PHP_SELF']) === 'flags_verwalten.php' ? 'active' : '' ?>" style="padding-left:32px;">Flags verwalten</a>
                 <?php endif; ?>

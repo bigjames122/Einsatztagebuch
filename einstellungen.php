@@ -91,6 +91,7 @@ require __DIR__ . '/includes/header.php';
     <p class="error"><?= htmlspecialchars($fehler) ?></p>
 <?php endif; ?>
 
+<?php if (sachgebietBazVorhanden($pdo)): ?>
 <div class="card-full" style="max-width: 480px;">
     <h2>Infoscreen ohne Anmeldung</h2>
     <p class="sub" style="margin-bottom:12px;">
@@ -118,5 +119,6 @@ require __DIR__ . '/includes/header.php';
         </p>
     <?php endif; ?>
 </div>
+<?php endif; ?>
 
 <?php require __DIR__ . '/includes/footer.php'; ?>
