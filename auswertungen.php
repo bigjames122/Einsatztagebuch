@@ -5,7 +5,8 @@ checkLogin();
 $pdo = getDB();
 $einsatzIds = zugreifbareEinsatzIds(); // 'ALLE' oder Array erlaubter Einsatz-IDs
 
-$flags = $pdo->query("SELECT id, name FROM tagebuch_flag ORDER BY name")->fetchAll();
+// Für die Auswertung alle Flags, auch deaktivierte (ältere Einträge können sie tragen)
+$flags = ladeFlags($pdo, false);
 
 $sql = "SELECT te.id, te.zeitstempel, te.von, te.an, te.inhalt,
                e.id AS einsatz_id, e.kuerzel AS einsatz_kuerzel,
@@ -53,7 +54,7 @@ require __DIR__ . '/includes/header.php';
             <?php foreach ($flags as $f): ?>
                 <button type="button" class="flag-pill" data-flag-id="<?= $f['id'] ?>"
                         style="padding:7px 14px; border:1px solid #ccc; border-radius:20px; background:#fff; cursor:pointer; font-size:13px;">
-                    <?= htmlspecialchars($f['name']) ?>
+                    <?= htmlspecialchars($f['name']) ?><?= !$f['aktiv'] ? ' (inaktiv)' : '' ?>
                 </button>
             <?php endforeach; ?>
         </div>
@@ -78,16 +79,14 @@ require __DIR__ . '/includes/header.php';
         <?php foreach ($eintraege as $e): ?>
             <?php
             $zebraKlasse = ($zeilenzaehler++ % 2 === 0) ? ' row-even' : '';
-            $zeitAnzeige = str_replace('T', ' ', substr($e['zeitstempel'], 0, 16));
-            $zeitAnzeige = str_replace('-', '.', substr($zeitAnzeige, 0, 10)) . substr($zeitAnzeige, 10);
             ?>
             <tr class="eintrag-zeile klickbare-zeile<?= $zebraKlasse ?>" data-href="eintrag_bearbeiten.php?id=<?= $e['id'] ?>" data-flags="<?= htmlspecialchars($e['flag_ids'] ?? '') ?>" style="border-bottom:1px solid #f0f0f0; cursor:pointer;">
-                <td style="padding:8px; white-space:nowrap;"><?= htmlspecialchars($zeitAnzeige) ?></td>
+                <td style="padding:8px; white-space:nowrap;"><?= datumZeitHtml($e['zeitstempel']) ?></td>
                 <td style="padding:8px; white-space:nowrap;"><?= htmlspecialchars($e['von']) ?></td>
                 <td style="padding:8px; white-space:nowrap;"><?= htmlspecialchars($e['an']) ?></td>
-                <td style="padding:8px;"><?= htmlspecialchars(mb_strimwidth($e['inhalt'], 0, 140, '…')) ?></td>
+                <td style="padding:8px;"><?= tagebuchInhaltHtml($e['inhalt']) ?></td>
                 <td style="padding:8px; white-space:nowrap;"><?= htmlspecialchars($e['flag_namen'] ?? '–') ?></td>
-                <td style="padding:8px; white-space:nowrap;"><?= htmlspecialchars($e['einsatz_kuerzel']) ?></td>
+                <td style="padding:8px; white-space:nowrap;"<?= einsatzKuerzelAttribute($e['einsatz_kuerzel']) ?>><?= einsatzKuerzelHtml($e['einsatz_kuerzel']) ?></td>
             </tr>
         <?php endforeach; ?>
         <?php if (empty($eintraege)): ?>

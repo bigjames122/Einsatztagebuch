@@ -48,7 +48,7 @@ fputcsv($ausgabe, ['Zeit', 'Von', 'An', 'Text', 'Einsatz'], ';');
 
 foreach ($eintraege as $e) {
     fputcsv($ausgabe, [
-        str_replace('T', ' ', substr($e['zeitstempel'], 0, 16)),
+        formatDatumZeit($e['zeitstempel']),
         $e['von'],
         $e['an'],
         $e['inhalt'],

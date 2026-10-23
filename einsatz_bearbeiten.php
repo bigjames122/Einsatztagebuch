@@ -98,7 +98,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // auf erledigt setzen, im Verlauf protokollieren und im Tagebuch dokumentieren.
             if ($wirdNeuBeendet) {
                 $stmtOffeneAufgaben = $pdo->prepare(
-                    "SELECT a.id, a.beschreibung, a.ursprung_eintrag_id, sf.kuerzel AS stabsfunktion_kuerzel
+                    "SELECT a.id, a.einsatz_id, a.beschreibung, a.ursprung_eintrag_id, sf.kuerzel AS stabsfunktion_kuerzel
                      FROM aufgabe a
                      LEFT JOIN stabsfunktion sf ON sf.id = a.stabsfunktion_id
                      WHERE a.einsatz_id = ? AND a.status IN ('offen', 'in_bearbeitung')"
@@ -119,20 +119,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                          VALUES (?, 'erledigt', NOW(), ?, ?)"
                     )->execute([$offeneAufgabe['id'], $kommentarAuto, $_SESSION['benutzer_id']]);
 
-                    $pdo->prepare(
-                        "INSERT INTO tagebucheintrag (einsatz_id, zeitstempel, ersteller_id, von, an, inhalt)
-                         VALUES (?, NOW(), ?, 'ETB', ?, ?)"
-                    )->execute([
-                        $id,
-                        $_SESSION['benutzer_id'],
-                        $offeneAufgabe['stabsfunktion_kuerzel'] ?: '–',
-                        erledigtEintragText(
-                            $pdo,
-                            $offeneAufgabe['ursprung_eintrag_id'] ? (int) $offeneAufgabe['ursprung_eintrag_id'] : null,
-                            (string) $offeneAufgabe['beschreibung'],
-                            $kommentarAuto
-                        ),
-                    ]);
+                    aufgabeErledigtDokumentieren($pdo, $offeneAufgabe, 'automatisch, Einsatz beendet', (int) $_SESSION['benutzer_id']);
                 }
             }
 
@@ -272,7 +259,7 @@ require __DIR__ . '/includes/header.php';
                 <p class="sub">Hinweis: Nur Admin oder Chef des Stabes dürfen einen Einsatz beenden.</p>
             <?php endif; ?>
             <?php if ($einsatz['status'] === 'archiviert' && $einsatz['archiviert_am']): ?>
-                <p class="sub">Archiviert am <?= htmlspecialchars($einsatz['archiviert_am']) ?></p>
+                <p class="sub">Archiviert am <?= htmlspecialchars(formatDatumZeit($einsatz['archiviert_am'])) ?></p>
             <?php endif; ?>
             <?php if (empty($_SESSION['zugriff_archiv'])): ?>
                 <p class="sub">Hinweis: Deine Rolle darf Einsätze archivieren, aber danach nicht mehr einsehen.</p>

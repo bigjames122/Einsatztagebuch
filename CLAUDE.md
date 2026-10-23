@@ -13,6 +13,7 @@ Webanwendung (PHP, prozedural, MySQL/PDO, kein Framework, kein Build). Fachliche
 - Keine Altdateien wieder einführen: keine `*-RZ-Buero*`-Dateien, kein `public/`-Ordner, keine ZIP-Dateien im Repo.
 - Das Repository entspricht immer einer **sauberen Neuinstallation**: Dateien per FTP hochladen, `setup.php` aufrufen, danach `setup.php` über die Abschluss-Seite löschen oder per `.htaccess` sperren.
 - Schemaänderungen nur idempotent in `setup.php` (CREATE TABLE IF NOT EXISTS / ALTER TABLE ADD COLUMN, „Duplicate…“-Fehler gelten als harmlos). `setup.php` darf bestehende Daten nie zerstören.
+- Tagebucheinträge (und Aufgabenbeschreibungen) werden **nirgends gekürzt** angezeigt – immer der vollständige Text, Anzeige über `tagebuchInhaltHtml()`. Im Einsatz darf keine Information versteckt sein.
 - Zeilenenden LF (`.gitattributes`). Dateien UTF-8 ohne BOM.
 - Lizenz: EUPL-1.2, Copyright Roland Zenz (siehe `LICENSE`, `README.md`).
 

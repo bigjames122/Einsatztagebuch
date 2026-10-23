@@ -37,6 +37,16 @@
         });
     }
 
+    var einstellungenToggle = document.getElementById('einstellungenNavToggle');
+    var einstellungenUnter = document.getElementById('einstellungenNavUnter');
+    if (einstellungenToggle && einstellungenUnter) {
+        einstellungenToggle.addEventListener('click', function () {
+            var offen = einstellungenUnter.style.display !== 'none';
+            einstellungenUnter.style.display = offen ? 'none' : 'block';
+            einstellungenToggle.textContent = offen ? '▸' : '▾';
+        });
+    }
+
     var dashboardToggle = document.getElementById('dashboardNavToggle');
     var dashboardUnter = document.getElementById('dashboardNavUnter');
     if (dashboardToggle && dashboardUnter) {

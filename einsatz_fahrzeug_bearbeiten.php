@@ -44,6 +44,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $pdo->prepare("UPDATE einsatz_fahrzeug SET gesamtmannschaft = ? WHERE id = ?")
         ->execute([$gesamtmannschaft, $id]);
+    if (fahrzeugAnzahlVorhanden($pdo)) {
+        $anzahlFahrzeuge = anzahlFahrzeugeAusEingabe($_POST['anzahl_fahrzeuge'] ?? '');
+        $pdo->prepare("UPDATE einsatz_fahrzeug SET anzahl_fahrzeuge = ? WHERE id = ?")
+            ->execute([$anzahlFahrzeuge, $id]);
+        $zuweisung['anzahl_fahrzeuge'] = $anzahlFahrzeuge;
+    }
 
     foreach ($eigenschaftenListe as $eig) {
         $feldName = 'eig_' . $eig['id'];
@@ -95,6 +101,15 @@ require __DIR__ . '/includes/header.php';
                    value="<?= $zuweisung['gesamtmannschaft'] !== null ? (int) $zuweisung['gesamtmannschaft'] : '' ?>"
                    style="width:100%; padding:10px; border:1px solid #ccc; border-radius:4px;">
         </div>
+
+        <?php if (fahrzeugAnzahlVorhanden($pdo)): ?>
+        <div style="margin-bottom:12px;">
+            <label class="sub">Anzahl Fahrzeuge (bei Einheiten)</label>
+            <input type="number" name="anzahl_fahrzeuge" min="1"
+                   value="<?= anzahlFahrzeugeAusEingabe($zuweisung['anzahl_fahrzeuge'] ?? 1) ?>"
+                   style="width:100%; padding:10px; border:1px solid #ccc; border-radius:4px;">
+        </div>
+        <?php endif; ?>
 
         <?php if (!empty($eigenschaftenListe)): ?>
             <div style="border:1px solid #ccc; border-radius:4px; padding:12px; margin-bottom:16px;">

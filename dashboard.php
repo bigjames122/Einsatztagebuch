@@ -35,8 +35,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['aktion'] ?? '') === 'neuer
         $neuerEintragFehler = 'Kein Zugriff auf den gewählten Einsatz.';
     } elseif ($formZeitstempel === '' || $formVon === '' || $formAn === '' || $formInhalt === '') {
         $neuerEintragFehler = 'Einsatz, Wann, Von, An und der Text sind erforderlich.';
-    } elseif ($formAufgabeGenerieren && $formAufgabeBeschreibung === '') {
-        $neuerEintragFehler = 'Für die Aufgabe wird eine Beschreibung benötigt.';
     } else {
         $pdo->prepare(
             "INSERT INTO tagebucheintrag (einsatz_id, zeitstempel, ersteller_id, von, an, inhalt)
@@ -50,25 +48,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['aktion'] ?? '') === 'neuer
         }
 
         if ($formAufgabeGenerieren) {
-            $pdo->prepare(
-                "INSERT INTO aufgabe (einsatz_id, ursprung_eintrag_id, beschreibung, stabsfunktion_id, prioritaet, frist)
-                 VALUES (?, ?, ?, ?, ?, ?)"
-            )->execute([$formEinsatzId, $neuerEintragId, $formAufgabeBeschreibung, $formAufgabeStabsfunktion, $formAufgabePrioritaet, $formAufgabeFrist]);
-
-            $sachgebietKuerzelForm = '–';
-            if ($formAufgabeStabsfunktion) {
-                $stmtSfForm = $pdo->prepare("SELECT kuerzel FROM stabsfunktion WHERE id = ?");
-                $stmtSfForm->execute([$formAufgabeStabsfunktion]);
-                $sfRowForm = $stmtSfForm->fetch();
-                if ($sfRowForm) {
-                    $sachgebietKuerzelForm = $sfRowForm['kuerzel'];
-                }
-            }
-
-            $pdo->prepare(
-                "INSERT INTO tagebucheintrag (einsatz_id, zeitstempel, ersteller_id, von, an, inhalt)
-                 VALUES (?, NOW(), ?, 'ETB', ?, ?)"
-            )->execute([$formEinsatzId, $_SESSION['benutzer_id'], $sachgebietKuerzelForm, 'Aufgabe: ' . $formAufgabeBeschreibung]);
+            aufgabeAusEintragAnlegen(
+                $pdo,
+                ['id' => $neuerEintragId, 'einsatz_id' => $formEinsatzId, 'zeitstempel' => $formZeitstempel, 'inhalt' => $formInhalt],
+                $formAufgabeBeschreibung, $formAufgabeStabsfunktion, $formAufgabePrioritaet, $formAufgabeFrist, (int) $_SESSION['benutzer_id']
+            );
         }
 
         header('Location: dashboard.php');
@@ -91,7 +75,7 @@ if ($einsatzIds === 'ALLE' || !empty($einsatzIds)) {
     $stmtEinsaetzeForm->execute($paramsEinsaetzeForm);
     $einsaetzeFuerFormular = $stmtEinsaetzeForm->fetchAll();
 }
-$flagsFuerFormular = $pdo->query("SELECT id, name FROM tagebuch_flag ORDER BY name")->fetchAll();
+$flagsFuerFormular = ladeFlags($pdo);
 $stabsfunktionenFuerFormular = $pdo->query("SELECT id, kuerzel, bezeichnung FROM stabsfunktion ORDER BY kuerzel")->fetchAll();
 
 /**
@@ -334,13 +318,11 @@ function renderMeineAufgabenZeilen($meineOffenenAufgaben) {
             $zeilenzaehler++;
             ?>
             <tr class="meine-aufgabe-zeile klickbare-zeile<?= $zebraKlasse ?>" data-href="aufgabe_bearbeiten.php?id=<?= $a['id'] ?>" style="border-bottom:1px solid #f0f0f0; cursor:pointer;<?= $istUeberfaellig ? ' background:#fdecea;' : '' ?>">
-                <td style="padding:8px; white-space:nowrap;"><?= htmlspecialchars($a['einsatz_kuerzel']) ?></td>
+                <td style="padding:8px; white-space:nowrap;"<?= einsatzKuerzelAttribute($a['einsatz_kuerzel']) ?>><?= einsatzKuerzelHtml($a['einsatz_kuerzel']) ?></td>
                 <td style="padding:8px; max-width:360px;"><?= htmlspecialchars($a['beschreibung']) ?></td>
                 <td style="padding:8px; white-space:nowrap;"><?= htmlspecialchars($a['stabsfunktion_kuerzel'] ?? '–') ?></td>
                 <td style="padding:8px; white-space:nowrap;<?= $a['prioritaet'] === 'hoch' ? ' color:#8b0000; font-weight:bold;' : '' ?>"><?= htmlspecialchars($a['prioritaet']) ?></td>
-                <td style="padding:8px; white-space:nowrap;">
-                    <?= $a['frist'] ? htmlspecialchars(str_replace('T', ' ', substr($a['frist'], 0, 16))) : '–' ?>
-                </td>
+                <td style="padding:8px; white-space:nowrap;"<?= datumZeitAttribute($a['frist']) ?>><?= datumZeitHtml($a['frist']) ?></td>
                 <td style="padding:8px; white-space:nowrap;"><?= htmlspecialchars($a['status']) ?></td>
             </tr>
         <?php endforeach; ?>
@@ -357,11 +339,6 @@ function renderLetzteEintraegeZeilen($letzteEintraege, $eintragIdsMitOffenerAufg
             <?php
             $hatOffeneAufgabe = in_array((int) $le['id'], $eintragIdsMitOffenerAufgabe, true);
             $aufgabenDesEintrags = $aufgabenJeEintrag[$le['id']] ?? [];
-            $eintragDatum = substr($le['zeitstempel'], 0, 10);
-            $eintragUhrzeit = substr($le['zeitstempel'], 11, 5);
-            $zeitAnzeige = ($eintragDatum === date('Y-m-d'))
-                ? $eintragUhrzeit
-                : str_replace('-', '.', $eintragDatum) . ' ' . $eintragUhrzeit;
             $zebraKlasse = (!$hatOffeneAufgabe && $zeilenzaehler % 2 === 0) ? ' row-even' : '';
             $zeilenzaehler++;
             ?>
@@ -373,11 +350,11 @@ function renderLetzteEintraegeZeilen($letzteEintraege, $eintragIdsMitOffenerAufg
                     <?php endif; ?>
                 </td>
                 <td style="padding:8px; white-space:nowrap;"><?= $laufendeNummerJeId[$le['id']] ?? '–' ?></td>
-                <td class="klickbare-zelle" data-href="eintrag_bearbeiten.php?id=<?= $le['id'] ?>" data-sort="<?= htmlspecialchars($le['zeitstempel']) ?>" style="padding:8px; white-space:nowrap; cursor:pointer;"><?= htmlspecialchars($zeitAnzeige) ?></td>
+                <td class="klickbare-zelle" data-href="eintrag_bearbeiten.php?id=<?= $le['id'] ?>" <?= datumZeitAttribute($le['zeitstempel']) ?> style="padding:8px; white-space:nowrap; cursor:pointer;"><?= datumZeitHtml($le['zeitstempel'], true) ?></td>
                 <td class="klickbare-zelle" data-href="eintrag_bearbeiten.php?id=<?= $le['id'] ?>" style="padding:8px; white-space:nowrap; cursor:pointer;"><?= htmlspecialchars($le['von']) ?></td>
                 <td class="klickbare-zelle" data-href="eintrag_bearbeiten.php?id=<?= $le['id'] ?>" style="padding:8px; white-space:nowrap; cursor:pointer;"><?= htmlspecialchars($le['an']) ?></td>
-                <td class="klickbare-zelle" data-href="eintrag_bearbeiten.php?id=<?= $le['id'] ?>" style="padding:8px; cursor:pointer;" data-filtertext="<?= htmlspecialchars($le['inhalt']) ?>"><?= htmlspecialchars(mb_strimwidth($le['inhalt'], 0, 120, '…')) ?></td>
-                <td class="klickbare-zelle" data-href="eintrag_bearbeiten.php?id=<?= $le['id'] ?>" style="padding:8px; white-space:nowrap; cursor:pointer;"><?= htmlspecialchars($le['einsatz_kuerzel']) ?></td>
+                <td class="klickbare-zelle" data-href="eintrag_bearbeiten.php?id=<?= $le['id'] ?>" style="padding:8px; cursor:pointer;" data-filtertext="<?= htmlspecialchars($le['inhalt']) ?>"><?= tagebuchInhaltHtml($le['inhalt']) ?></td>
+                <td class="klickbare-zelle" data-href="eintrag_bearbeiten.php?id=<?= $le['id'] ?>" style="padding:8px; white-space:nowrap; cursor:pointer;"<?= einsatzKuerzelAttribute($le['einsatz_kuerzel']) ?>><?= einsatzKuerzelHtml($le['einsatz_kuerzel']) ?></td>
                 <?php if (darfAufgabeNachtraeglichErstellen()): ?>
                     <td style="padding:8px; white-space:nowrap;">
                         <a href="aufgabe_aus_eintrag.php?eintrag_id=<?= $le['id'] ?>" class="icon-btn" title="Aufgabe aus diesem Eintrag erstellen">➡️</a>
@@ -394,14 +371,12 @@ function renderLetzteEintraegeZeilen($letzteEintraege, $eintragIdsMitOffenerAufg
                                 <?php foreach ($aufgabenDesEintrags as $a): ?>
                                     <?php $innereZebra = ($innererZaehler++ % 2 === 0) ? ' row-even' : ''; ?>
                                     <tr class="klickbare-zeile<?= $innereZebra ?>" data-href="aufgabe_bearbeiten.php?id=<?= $a['id'] ?>" style="border-bottom:1px solid #eee; cursor:pointer;">
-                                        <td style="padding:4px 8px 4px 0; white-space:nowrap; color:#6b6b6b;"><?= htmlspecialchars(str_replace('-', '.', substr($a['erstellt_am'], 0, 10)) . ' ' . substr($a['erstellt_am'], 11, 5)) ?></td>
+                                        <td style="padding:4px 8px 4px 0; white-space:nowrap; color:#6b6b6b;"><?= datumZeitHtml($a['erstellt_am']) ?></td>
                                         <td style="padding:4px 8px;"><?= htmlspecialchars($a['beschreibung']) ?></td>
                                         <td style="padding:4px 8px; white-space:nowrap;"><?= htmlspecialchars($a['stabsfunktion_kuerzel'] ?? '–') ?></td>
                                         <td style="padding:4px 8px; white-space:nowrap;<?= $a['prioritaet'] === 'hoch' ? ' color:#8b0000; font-weight:bold;' : '' ?>"><?= htmlspecialchars($a['prioritaet']) ?></td>
                                         <td style="padding:4px 8px; white-space:nowrap;"><?= htmlspecialchars($a['status']) ?></td>
-                                        <td style="padding:4px 0; white-space:nowrap;">
-                                            <?= $a['frist'] ? htmlspecialchars(str_replace('T', ' ', substr($a['frist'], 0, 16))) : '–' ?>
-                                        </td>
+                                        <td style="padding:4px 0; white-space:nowrap;"><?= datumZeitHtml($a['frist']) ?></td>
                                     </tr>
                                 <?php endforeach; ?>
                             </table>
@@ -442,7 +417,7 @@ require __DIR__ . '/includes/header.php';
                     <?php $stundenHer = max(0, floor((time() - strtotime($a['erstellt_am'])) / 3600)); ?>
                     <li style="padding:7px 0; border-top:1px solid #f0f0f0;">
                         <a href="aufgabe_bearbeiten.php?id=<?= $a['id'] ?>" style="color:#333; font-size:14px;">
-                            <?= htmlspecialchars(mb_strimwidth($a['beschreibung'], 0, 70, '…')) ?>
+                            <?= nl2br(htmlspecialchars($a['beschreibung'])) ?>
                         </a>
                         <div class="sub" style="font-size:12px;"><?= htmlspecialchars($a['einsatz_kuerzel']) ?> · vor <?= $stundenHer ?> Std erstellt</div>
                     </li>
@@ -512,8 +487,8 @@ require __DIR__ . '/includes/header.php';
         var index = aktuellerSort.index;
         var zeilen = datenZeilen();
         zeilen.sort(function (a, b) {
-            var zellA = a.children[index].textContent.trim().toLowerCase();
-            var zellB = b.children[index].textContent.trim().toLowerCase();
+            var zellA = (a.children[index].dataset.sort || a.children[index].textContent).trim().toLowerCase();
+            var zellB = (b.children[index].dataset.sort || b.children[index].textContent).trim().toLowerCase();
             if (zellA < zellB) return -1 * aktuellerSort.richtung;
             if (zellA > zellB) return 1 * aktuellerSort.richtung;
             return 0;
@@ -531,7 +506,8 @@ require __DIR__ . '/includes/header.php';
         datenZeilen().forEach(function (zeile) {
             var sichtbar = true;
             for (var index in filter) {
-                var text = zeile.children[index].textContent.toLowerCase();
+                var zelleF = zeile.children[index];
+                var text = (zelleF.dataset.filtertext || zelleF.textContent).toLowerCase();
                 if (text.indexOf(filter[index]) === -1) {
                     sichtbar = false;
                     break;
@@ -670,7 +646,7 @@ require __DIR__ . '/includes/header.php';
 
             <div id="dashAufgabeFelder" style="display:none; margin-bottom:16px; padding:12px; background:#f9f9f9; border-radius:4px;">
                 <div style="margin-bottom:12px;">
-                    <label class="sub">Aufgabenbeschreibung</label>
+                    <label class="sub">Aufgabentext (optional – wird im Tagebuch an den Eintrag angehängt)</label>
                     <textarea name="aufgabe_beschreibung" rows="2"
                               style="width:100%; padding:10px; border:1px solid #ccc; border-radius:4px; font-family:inherit;"><?= htmlspecialchars($_POST['aufgabe_beschreibung'] ?? '') ?></textarea>
                 </div>

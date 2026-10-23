@@ -137,11 +137,6 @@ function renderAuswertungTagebuchZeilen($eintraege, $eintragIdsMitOffenerAufgabe
             <?php
             $hatOffeneAufgabe = in_array((int) $e['id'], $eintragIdsMitOffenerAufgabe, true);
             $aufgabenDesEintrags = $aufgabenJeEintrag[$e['id']] ?? [];
-            $eintragDatum = substr($e['zeitstempel'], 0, 10);
-            $eintragUhrzeit = substr($e['zeitstempel'], 11, 5);
-            $zeitAnzeige = ($eintragDatum === date('Y-m-d'))
-                ? $eintragUhrzeit
-                : str_replace('-', '.', $eintragDatum) . ' ' . $eintragUhrzeit;
             $zebraKlasse = (!$hatOffeneAufgabe && $zeilenzaehler % 2 === 0) ? ' row-even' : '';
             $zeilenzaehler++;
             ?>
@@ -153,11 +148,11 @@ function renderAuswertungTagebuchZeilen($eintraege, $eintragIdsMitOffenerAufgabe
                     <?php endif; ?>
                 </td>
                 <td style="padding:8px; white-space:nowrap;"><?= $laufendeNummerJeId[$e['id']] ?? '–' ?></td>
-                <td class="klickbare-zelle" data-href="eintrag_bearbeiten.php?id=<?= $e['id'] ?>" data-sort="<?= htmlspecialchars($e['zeitstempel']) ?>" style="padding:8px; white-space:nowrap; cursor:pointer;"><?= htmlspecialchars($zeitAnzeige) ?></td>
+                <td class="klickbare-zelle" data-href="eintrag_bearbeiten.php?id=<?= $e['id'] ?>" <?= datumZeitAttribute($e['zeitstempel']) ?> style="padding:8px; white-space:nowrap; cursor:pointer;"><?= datumZeitHtml($e['zeitstempel'], true) ?></td>
                 <td class="klickbare-zelle" data-href="eintrag_bearbeiten.php?id=<?= $e['id'] ?>" style="padding:8px; white-space:nowrap; cursor:pointer;"><?= htmlspecialchars($e['von']) ?></td>
                 <td class="klickbare-zelle" data-href="eintrag_bearbeiten.php?id=<?= $e['id'] ?>" style="padding:8px; white-space:nowrap; cursor:pointer;"><?= htmlspecialchars($e['an']) ?></td>
-                <td class="klickbare-zelle" data-href="eintrag_bearbeiten.php?id=<?= $e['id'] ?>" style="padding:8px; cursor:pointer;" data-filtertext="<?= htmlspecialchars($e['inhalt']) ?>"><?= htmlspecialchars(mb_strimwidth($e['inhalt'], 0, 120, '…')) ?></td>
-                <td class="klickbare-zelle" data-href="eintrag_bearbeiten.php?id=<?= $e['id'] ?>" style="padding:8px; white-space:nowrap; cursor:pointer;"><?= htmlspecialchars($e['einsatz_kuerzel']) ?></td>
+                <td class="klickbare-zelle" data-href="eintrag_bearbeiten.php?id=<?= $e['id'] ?>" style="padding:8px; cursor:pointer;" data-filtertext="<?= htmlspecialchars($e['inhalt']) ?>"><?= tagebuchInhaltHtml($e['inhalt']) ?></td>
+                <td class="klickbare-zelle" data-href="eintrag_bearbeiten.php?id=<?= $e['id'] ?>" style="padding:8px; white-space:nowrap; cursor:pointer;"<?= einsatzKuerzelAttribute($e['einsatz_kuerzel']) ?>><?= einsatzKuerzelHtml($e['einsatz_kuerzel']) ?></td>
                 <?php if (darfAufgabeNachtraeglichErstellen()): ?>
                     <td style="padding:8px; white-space:nowrap;">
                         <a href="aufgabe_aus_eintrag.php?eintrag_id=<?= $e['id'] ?>" class="icon-btn" title="Aufgabe aus diesem Eintrag erstellen">➡️</a>
@@ -174,14 +169,12 @@ function renderAuswertungTagebuchZeilen($eintraege, $eintragIdsMitOffenerAufgabe
                                 <?php foreach ($aufgabenDesEintrags as $a): ?>
                                     <?php $innereZebra = ($innererZaehler++ % 2 === 0) ? ' row-even' : ''; ?>
                                     <tr class="klickbare-zeile<?= $innereZebra ?>" data-href="aufgabe_bearbeiten.php?id=<?= $a['id'] ?>" style="border-bottom:1px solid #eee; cursor:pointer;">
-                                        <td style="padding:4px 8px 4px 0; white-space:nowrap; color:#6b6b6b;"><?= htmlspecialchars(str_replace('-', '.', substr($a['erstellt_am'], 0, 10)) . ' ' . substr($a['erstellt_am'], 11, 5)) ?></td>
+                                        <td style="padding:4px 8px 4px 0; white-space:nowrap; color:#6b6b6b;"><?= datumZeitHtml($a['erstellt_am']) ?></td>
                                         <td style="padding:4px 8px;"><?= htmlspecialchars($a['beschreibung']) ?></td>
                                         <td style="padding:4px 8px; white-space:nowrap;"><?= htmlspecialchars($a['stabsfunktion_kuerzel'] ?? '–') ?></td>
                                         <td style="padding:4px 8px; white-space:nowrap;<?= $a['prioritaet'] === 'hoch' ? ' color:#8b0000; font-weight:bold;' : '' ?>"><?= htmlspecialchars($a['prioritaet']) ?></td>
                                         <td style="padding:4px 8px; white-space:nowrap;"><?= htmlspecialchars($a['status']) ?></td>
-                                        <td style="padding:4px 0; white-space:nowrap;">
-                                            <?= $a['frist'] ? htmlspecialchars(str_replace('T', ' ', substr($a['frist'], 0, 16))) : '–' ?>
-                                        </td>
+                                        <td style="padding:4px 0; white-space:nowrap;"><?= datumZeitHtml($a['frist']) ?></td>
                                     </tr>
                                 <?php endforeach; ?>
                             </table>

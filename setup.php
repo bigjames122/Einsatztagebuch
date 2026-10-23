@@ -113,7 +113,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$istAbschluss) {
         $statements = [
             "CREATE TABLE IF NOT EXISTS stabsfunktion (
                 id INT AUTO_INCREMENT PRIMARY KEY,
-                kuerzel VARCHAR(4) NOT NULL UNIQUE,
+                kuerzel VARCHAR(10) NOT NULL UNIQUE,
                 bezeichnung VARCHAR(100) NOT NULL
             )",
             "CREATE TABLE IF NOT EXISTS person (
@@ -227,8 +227,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$istAbschluss) {
             )",
             "CREATE TABLE IF NOT EXISTS tagebuch_flag (
                 id INT AUTO_INCREMENT PRIMARY KEY,
-                name VARCHAR(50) NOT NULL UNIQUE
+                name VARCHAR(50) NOT NULL UNIQUE,
+                aktiv BOOLEAN NOT NULL DEFAULT TRUE,
+                reihenfolge INT NOT NULL DEFAULT 0,
+                systemschluessel VARCHAR(30) NULL UNIQUE
             )",
+            // Migration: Flags verwaltbar (deaktivieren, sortieren) und vom Programm
+            // benötigte Flags über einen festen Schlüssel statt über den Namen finden.
+            "ALTER TABLE tagebuch_flag ADD COLUMN aktiv BOOLEAN NOT NULL DEFAULT TRUE",
+            "ALTER TABLE tagebuch_flag ADD COLUMN reihenfolge INT NOT NULL DEFAULT 0",
+            "ALTER TABLE tagebuch_flag ADD COLUMN systemschluessel VARCHAR(30) NULL UNIQUE",
             "CREATE TABLE IF NOT EXISTS tagebucheintrag_flag (
                 tagebucheintrag_id INT NOT NULL,
                 flag_id INT NOT NULL,
@@ -256,6 +264,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$istAbschluss) {
                 einsatz_id INT NULL,
                 fahrzeug_einheit_id INT NOT NULL,
                 gesamtmannschaft INT NULL,
+                anzahl_fahrzeuge INT NOT NULL DEFAULT 1,
                 status VARCHAR(20) NOT NULL DEFAULT 'angerueckt',
                 angerueckt_am DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
                 abgerueckt_am DATETIME NULL,
@@ -265,6 +274,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$istAbschluss) {
             // Migration: Mannschaft/Ausstattung sind pro Zuweisung neu zu erfassen
             // (unterschiedliche Besatzung/Beladung je Einsatz), nicht fix am Fahrzeugtyp.
             "ALTER TABLE einsatz_fahrzeug ADD COLUMN gesamtmannschaft INT NULL",
+            // Migration: Einheiten aus mehreren Fahrzeugen - bestehende Zuweisungen zählen als 1 Fahrzeug
+            "ALTER TABLE einsatz_fahrzeug ADD COLUMN anzahl_fahrzeuge INT NOT NULL DEFAULT 1",
             "CREATE TABLE IF NOT EXISTS einsatz_fahrzeug_eigenschaft_wert (
                 id INT AUTO_INCREMENT PRIMARY KEY,
                 einsatz_fahrzeug_id INT NOT NULL,
@@ -289,6 +300,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$istAbschluss) {
             "ALTER TABLE tagebucheintrag ADD COLUMN von VARCHAR(150) NULL",
             "ALTER TABLE tagebucheintrag ADD COLUMN an VARCHAR(150) NULL",
             "ALTER TABLE tagebucheintrag MODIFY kategorie VARCHAR(30) NULL",
+            // Sachgebiets-Kürzel sind frei pflegbar (Einstellungen) - mehr Platz als die ursprünglichen 4 Zeichen
+            "ALTER TABLE stabsfunktion MODIFY kuerzel VARCHAR(10) NOT NULL",
+            // Geschützte Sachgebiete (S1-S6): Kürzel fix und nicht löschbar, das Programm verweist darauf
+            "ALTER TABLE stabsfunktion ADD COLUMN geschuetzt BOOLEAN NOT NULL DEFAULT FALSE",
             "CREATE TABLE IF NOT EXISTS aufgabe (
                 id INT AUTO_INCREMENT PRIMARY KEY,
                 einsatz_id INT NOT NULL,
@@ -315,7 +330,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$istAbschluss) {
                 kommentar TEXT,
                 geaendert_von INT,
                 FOREIGN KEY (aufgabe_id) REFERENCES aufgabe(id),
-                FOREIGN KEY (geaendert_von) REFERENCES person(id)
+                FOREIGN KEY (geaendert_von) REFERENCES benutzer(id)
             )",
             "CREATE INDEX idx_aufgabe_einsatz ON aufgabe(einsatz_id)",
             "CREATE INDEX idx_aufgabe_status ON aufgabe(status)",
@@ -359,7 +374,47 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$istAbschluss) {
             }
         }
 
-        // --- Stabsfunktionen (Sachgebiete) anlegen, falls noch nicht vorhanden ---
+        // --- Migration: aufgabe_statusverlauf.geaendert_von verweist auf benutzer ---
+        // Ältere Installationen hatten hier einen Fremdschlüssel auf person(id), obwohl
+        // das Programm immer die Benutzer-ID speichert. Den alten Verweis entfernen und
+        // durch einen auf benutzer(id) ersetzen. Daten werden dabei nicht verändert.
+        try {
+            $fkAbfrage = $pdo->prepare(
+                "SELECT CONSTRAINT_NAME, REFERENCED_TABLE_NAME FROM information_schema.KEY_COLUMN_USAGE
+                 WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'aufgabe_statusverlauf'
+                   AND COLUMN_NAME = 'geaendert_von' AND REFERENCED_TABLE_NAME IS NOT NULL"
+            );
+            $fkAbfrage->execute();
+            $hatBenutzerFk = false;
+            foreach ($fkAbfrage->fetchAll() as $fk) {
+                if ($fk['REFERENCED_TABLE_NAME'] === 'person') {
+                    $pdo->exec("ALTER TABLE aufgabe_statusverlauf DROP FOREIGN KEY `" . str_replace('`', '', $fk['CONSTRAINT_NAME']) . "`");
+                } elseif ($fk['REFERENCED_TABLE_NAME'] === 'benutzer') {
+                    $hatBenutzerFk = true;
+                }
+            }
+            if (!$hatBenutzerFk) {
+                // Nur setzen, wenn alle vorhandenen Werte gültige Benutzer sind - sonst Hinweis statt Fehler
+                $ungueltig = (int) $pdo->query(
+                    "SELECT COUNT(*) FROM aufgabe_statusverlauf v
+                     LEFT JOIN benutzer b ON b.id = v.geaendert_von
+                     WHERE v.geaendert_von IS NOT NULL AND b.id IS NULL"
+                )->fetchColumn();
+                if ($ungueltig === 0) {
+                    $pdo->exec("ALTER TABLE aufgabe_statusverlauf ADD CONSTRAINT fk_statusverlauf_benutzer
+                                FOREIGN KEY (geaendert_von) REFERENCES benutzer(id)");
+                } else {
+                    $schemaFehler[] = "Aufgabenverlauf: {$ungueltig} Einträge verweisen auf keinen gültigen Benutzer – Fremdschlüssel auf benutzer wurde nicht gesetzt (Daten bleiben unverändert).";
+                }
+            }
+        } catch (PDOException $e) {
+            $schemaFehler[] = 'Migration Aufgabenverlauf: ' . $e->getMessage();
+        }
+
+        // --- Stabsfunktionen (Sachgebiete) ---
+        // Standard-Sachgebiete nur bei leerer Tabelle (Neuinstallation). Danach pflegen
+        // Admin/Chef des Stabes die Liste unter "Sachgebiete" (Einstellungen) - sonst
+        // kämen gelöschte oder umbenannte Sachgebiete bei jedem Setup-Lauf zurück.
         $stabsfunktionenSeed = [
             ['S1', 'Sachgebiet 1 Personal'],
             ['S2', 'Sachgebiet 2 Lage'],
@@ -368,14 +423,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$istAbschluss) {
             ['S5', 'Sachgebiet 5 Öffentlichkeitsarbeit'],
             ['S6', 'Sachgebiet 6 Kommunikation'],
             ['VO', 'Verbindungsoffizier'],
+            ['BAZ', 'Bereichsalarmzentrale'],
+            ['MSSt', 'Meldesammelstelle'],
         ];
-        foreach ($stabsfunktionenSeed as [$kuerzel, $bezeichnung]) {
-            try {
-                $pdo->prepare("INSERT IGNORE INTO stabsfunktion (kuerzel, bezeichnung) VALUES (?, ?)")
-                    ->execute([$kuerzel, $bezeichnung]);
-            } catch (PDOException $e) {
-                $schemaFehler[] = "Stabsfunktion {$kuerzel}: " . $e->getMessage();
+        try {
+            if ((int) $pdo->query("SELECT COUNT(*) FROM stabsfunktion")->fetchColumn() === 0) {
+                foreach ($stabsfunktionenSeed as [$kuerzel, $bezeichnung]) {
+                    $pdo->prepare("INSERT IGNORE INTO stabsfunktion (kuerzel, bezeichnung) VALUES (?, ?)")
+                        ->execute([$kuerzel, $bezeichnung]);
+                }
             }
+            // S1-S6 müssen immer existieren und sind geschützt (auch bei bestehenden Installationen).
+            // Eine vorhandene, geänderte Bezeichnung bleibt unangetastet.
+            foreach ($stabsfunktionenSeed as [$kuerzel, $bezeichnung]) {
+                if (preg_match('/^S[1-6]$/', $kuerzel)) {
+                    $pdo->prepare("INSERT IGNORE INTO stabsfunktion (kuerzel, bezeichnung) VALUES (?, ?)")
+                        ->execute([$kuerzel, $bezeichnung]);
+                    $pdo->prepare("UPDATE stabsfunktion SET geschuetzt = TRUE WHERE kuerzel = ?")
+                        ->execute([$kuerzel]);
+                }
+            }
+        } catch (PDOException $e) {
+            $schemaFehler[] = 'Stabsfunktionen: ' . $e->getMessage();
         }
 
         // --- Grundeinstellungen anlegen, falls noch nicht vorhanden --------------
@@ -386,22 +455,42 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$istAbschluss) {
             $schemaFehler[] = "Einstellung alle_einsaetze_gesperrt: " . $e->getMessage();
         }
 
-        // --- Tagebuch-Flags anlegen, falls noch nicht vorhanden -----------------
+        // --- Tagebuch-Flags --------------------------------------------------------
+        // Standard-Flags nur bei leerer Tabelle (Neuinstallation). Danach pflegt der
+        // Admin die Flags unter "Flags verwalten" - sonst kämen gelöschte Flags bei
+        // jedem Setup-Lauf zurück.
+        // [Name, Systemschlüssel] - Flags mit Systemschlüssel setzt das Programm selbst.
         $flagsSeed = [
-            'Presse',
-            'Schaden - Objekt',
-            'Schaden - Fahrzeug',
-            'Schaden - Person',
-            'Lage',
-            'Personal',
+            ['Presse', null],
+            ['Schaden - Objekt', null],
+            ['Schaden - Fahrzeug', null],
+            ['Schaden - Person', null],
+            ['Lage', null],
+            ['Personal', 'personal'],
         ];
-        foreach ($flagsSeed as $flagName) {
-            try {
-                $pdo->prepare("INSERT IGNORE INTO tagebuch_flag (name) VALUES (?)")
-                    ->execute([$flagName]);
-            } catch (PDOException $e) {
-                $schemaFehler[] = "Flag {$flagName}: " . $e->getMessage();
+        try {
+            $flagsVorhanden = (int) $pdo->query("SELECT COUNT(*) FROM tagebuch_flag")->fetchColumn() > 0;
+            if (!$flagsVorhanden) {
+                foreach ($flagsSeed as $i => [$flagName, $schluessel]) {
+                    $pdo->prepare("INSERT IGNORE INTO tagebuch_flag (name, reihenfolge, systemschluessel) VALUES (?, ?, ?)")
+                        ->execute([$flagName, $i + 1, $schluessel]);
+                }
+            } else {
+                // Bestehende Installation: Systemschlüssel für "Personal" nachtragen, falls noch keiner vergeben ist
+                if (!$pdo->query("SELECT COUNT(*) FROM tagebuch_flag WHERE systemschluessel = 'personal'")->fetchColumn()) {
+                    $pdo->prepare("UPDATE tagebuch_flag SET systemschluessel = 'personal' WHERE name = 'Personal'")->execute();
+                }
+                // Reihenfolge einmalig alphabetisch vorbelegen, solange noch keine vergeben ist
+                if (!$pdo->query("SELECT COUNT(*) FROM tagebuch_flag WHERE reihenfolge <> 0")->fetchColumn()) {
+                    $ids = $pdo->query("SELECT id FROM tagebuch_flag ORDER BY name")->fetchAll(PDO::FETCH_COLUMN);
+                    $stmtR = $pdo->prepare("UPDATE tagebuch_flag SET reihenfolge = ? WHERE id = ?");
+                    foreach ($ids as $i => $id) {
+                        $stmtR->execute([$i + 1, $id]);
+                    }
+                }
             }
+        } catch (PDOException $e) {
+            $schemaFehler[] = 'Tagebuch-Flags: ' . $e->getMessage();
         }
 
         // --- Fahrzeug-Eigenschaften (erweiterbar) ---------------------------------

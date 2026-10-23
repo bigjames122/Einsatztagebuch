@@ -11,6 +11,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['aktion'] ?? '') === 'alle_
     $erfolg = 'Einstellung wurde gespeichert.';
 }
 
+$fehler = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['aktion'] ?? '') === 'infoscreen_freigabe_ips') {
+    $eintraege = preg_split('/[\s,;]+/', trim($_POST['infoscreen_freigabe_ips'] ?? ''), -1, PREG_SPLIT_NO_EMPTY);
+    $ungueltig = [];
+    foreach ($eintraege as $eintrag) {
+        $teile = explode('/', $eintrag, 2);
+        $gueltig = filter_var($teile[0], FILTER_VALIDATE_IP) !== false;
+        if ($gueltig && isset($teile[1])) {
+            // CIDR nur für IPv4, Maske 8-32 (kleinere Masken würden halbe Internet-Netze freigeben)
+            $gueltig = filter_var($teile[0], FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) !== false
+                && ctype_digit($teile[1]) && (int) $teile[1] >= 8 && (int) $teile[1] <= 32;
+        }
+        if (!$gueltig) {
+            $ungueltig[] = $eintrag;
+        }
+    }
+    $neuerWert = implode("\n", $eintraege);
+    if ($ungueltig) {
+        $fehler = 'Ungültige Einträge: ' . implode(', ', $ungueltig) . '. Nichts gespeichert.';
+    } elseif (strlen($neuerWert) > 255) {
+        $fehler = 'Zu viele Einträge (max. 255 Zeichen). Nichts gespeichert.';
+    } else {
+        setzeEinstellung($pdo, 'infoscreen_freigabe_ips', $neuerWert, $_SESSION['benutzer_id']);
+        $erfolg = 'Freigegebene IP-Adressen wurden gespeichert.';
+    }
+}
+$freigabeIps = holeEinstellung($pdo, 'infoscreen_freigabe_ips', '');
+$eigeneIp = $_SERVER['REMOTE_ADDR'] ?? '';
+
 $alleGesperrt = holeEinstellung($pdo, 'alle_einsaetze_gesperrt', '0') === '1';
 
 $stmtInfo = $pdo->prepare(
@@ -26,7 +55,7 @@ $info = $stmtInfo->fetch();
 require __DIR__ . '/includes/header.php';
 ?>
 
-<h1 style="font-size:18px; margin-bottom:16px;">Grundeinstellungen</h1>
+<h1 style="font-size:18px; margin-bottom:16px;">Einstellungen</h1>
 
 <?php if ($erfolg): ?>
     <p style="color:#1fa855;"><?= htmlspecialchars($erfolg) ?></p>
@@ -52,10 +81,44 @@ require __DIR__ . '/includes/header.php';
     </form>
     <?php if ($info && $info['geaendert_von']): ?>
         <p class="sub" style="margin-top:12px;">
-            Zuletzt geändert am <?= htmlspecialchars(str_replace('-', '.', substr($info['geaendert_am'], 0, 10)) . ' ' . substr($info['geaendert_am'], 11, 5)) ?>
+            Zuletzt geändert am <?= htmlspecialchars(formatDatumZeit($info['geaendert_am'])) ?>
             von <?= htmlspecialchars($info['geaendert_von']) ?>.
         </p>
     <?php endif; ?>
 </div>
+
+<?php if ($fehler): ?>
+    <p class="error"><?= htmlspecialchars($fehler) ?></p>
+<?php endif; ?>
+
+<?php if (sachgebietBazVorhanden($pdo)): ?>
+<div class="card-full" style="max-width: 480px;">
+    <h2>Infoscreen ohne Anmeldung</h2>
+    <p class="sub" style="margin-bottom:12px;">
+        Von diesen IP-Adressen kann der <strong>Infoscreen BAZ</strong> ohne Anmeldung aufgerufen werden,
+        z. B. vom Infoscreen-PC in der BAZ. Alle anderen Ansichten verlangen weiterhin die Anmeldung. Eine Adresse pro Zeile,
+        z. B. <code>192.168.1.50</code>; Bereiche als <code>192.168.1.0/24</code>. Leer = Funktion aus.
+    </p>
+    <p class="sub" style="margin-bottom:12px;">
+        Interne Adressen (192.168.…, 10.…) funktionieren nur, wenn dieser Server im selben internen Netz steht.
+        Der Infoscreen-PC sollte eine feste interne IP-Adresse haben (im Router reservieren),
+        sonst kann sie sich ändern und hier muss nachgetragen werden.
+    </p>
+    <p style="margin-bottom:12px;">Deine aktuelle IP-Adresse: <code><?= htmlspecialchars($eigeneIp) ?></code></p>
+    <form method="post">
+        <input type="hidden" name="aktion" value="infoscreen_freigabe_ips">
+        <textarea name="infoscreen_freigabe_ips" rows="4"
+                  style="width:100%; padding:10px; border:1px solid #ccc; border-radius:4px; font-family:monospace;"><?= htmlspecialchars($freigabeIps) ?></textarea>
+        <button type="submit" style="display:block; margin-top:12px; padding:10px 16px; background:#b6242a; color:#fff; border:none; border-radius:4px; cursor:pointer;">
+            Speichern
+        </button>
+    </form>
+    <?php if ($freigabeIps !== ''): ?>
+        <p class="sub" style="margin-top:12px;">
+            Direktaufruf: <code>infoscreen_aufgaben.php?sachgebiet=BAZ</code>
+        </p>
+    <?php endif; ?>
+</div>
+<?php endif; ?>
 
 <?php require __DIR__ . '/includes/footer.php'; ?>

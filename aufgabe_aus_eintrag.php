@@ -65,31 +65,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $prioritaet    = $_POST['prioritaet'] ?? 'normal';
     $frist         = ($_POST['frist'] ?? '') !== '' ? $_POST['frist'] : null;
 
-    if ($beschreibung === '') {
-        $fehler = 'Bitte eine Beschreibung für die Aufgabe angeben.';
-    } else {
-        $pdo->prepare(
-            "INSERT INTO aufgabe (einsatz_id, ursprung_eintrag_id, beschreibung, stabsfunktion_id, prioritaet, frist)
-             VALUES (?, ?, ?, ?, ?, ?)"
-        )->execute([$eintrag['einsatz_id'], $eintragId, $beschreibung, $stabsfunktion, $prioritaet, $frist]);
+    aufgabeAusEintragAnlegen(
+        $pdo,
+        ['id' => $eintragId, 'einsatz_id' => $eintrag['einsatz_id'], 'zeitstempel' => $eintrag['zeitstempel'], 'inhalt' => $eintrag['inhalt']],
+        $beschreibung, $stabsfunktion, $prioritaet, $frist, (int) $_SESSION['benutzer_id']
+    );
 
-        // Dokumentations-Eintrag im Tagebuch: Von CdS, An = zuständiges Sachgebiet
-        $sachgebietKuerzel = '–';
-        foreach ($stabsfunktionen as $sf) {
-            if ((int) $sf['id'] === $stabsfunktion) {
-                $sachgebietKuerzel = $sf['kuerzel'];
-                break;
-            }
-        }
-        $ursprungNummer = laufendeNummerTagebucheintrag($pdo, $eintrag['einsatz_id'], $eintrag['zeitstempel'], $eintragId);
-        $pdo->prepare(
-            "INSERT INTO tagebucheintrag (einsatz_id, zeitstempel, ersteller_id, von, an, inhalt)
-             VALUES (?, NOW(), ?, 'ETB', ?, ?)"
-        )->execute([$eintrag['einsatz_id'], $_SESSION['benutzer_id'], $sachgebietKuerzel, "Aufgabe zum Eintrag #{$ursprungNummer}: {$beschreibung}"]);
-
-        header('Location: tagebuch.php?einsatz_id=' . $eintrag['einsatz_id'] . '#eintrag-' . $eintragId);
-        exit;
-    }
+    header('Location: tagebuch.php?einsatz_id=' . $eintrag['einsatz_id'] . '#eintrag-' . $eintragId);
+    exit;
 }
 
 require __DIR__ . '/includes/header.php';
@@ -102,8 +85,8 @@ require __DIR__ . '/includes/header.php';
 
     <div style="background:#f9f9f9; border-radius:4px; padding:12px; margin-bottom:16px; font-size:14px;">
         <div class="sub"><?= htmlspecialchars($eintrag['einsatz_kuerzel']) ?> – <?= htmlspecialchars($eintrag['einsatz_name']) ?></div>
-        <div class="sub"><?= htmlspecialchars(str_replace('T', ' ', substr($eintrag['zeitstempel'], 0, 16))) ?> · <?= htmlspecialchars($eintrag['von']) ?> → <?= htmlspecialchars($eintrag['an']) ?></div>
-        <p style="margin:8px 0 0;"><?= nl2br(htmlspecialchars($eintrag['inhalt'])) ?></p>
+        <div class="sub"><?= htmlspecialchars(formatDatumZeit($eintrag['zeitstempel'])) ?> · <?= htmlspecialchars($eintrag['von']) ?> → <?= htmlspecialchars($eintrag['an']) ?></div>
+        <p style="margin:8px 0 0;"><?= tagebuchInhaltHtml($eintrag['inhalt']) ?></p>
     </div>
 
     <?php if ($fehler): ?>
@@ -114,9 +97,9 @@ require __DIR__ . '/includes/header.php';
         <input type="hidden" name="eintrag_id" value="<?= $eintragId ?>">
 
         <div style="margin-bottom:12px;">
-            <label class="sub">Aufgabenbeschreibung</label>
-            <textarea name="beschreibung" required rows="3"
-                      style="width:100%; padding:10px; border:1px solid #ccc; border-radius:4px; font-family:inherit;"><?= htmlspecialchars($_POST['beschreibung'] ?? $eintrag['inhalt']) ?></textarea>
+            <label class="sub">Aufgabentext (optional – wird im Tagebuch an den Eintrag angehängt)</label>
+            <textarea name="beschreibung" rows="3"
+                      style="width:100%; padding:10px; border:1px solid #ccc; border-radius:4px; font-family:inherit;"><?= htmlspecialchars($_POST['beschreibung'] ?? '') ?></textarea>
         </div>
 
         <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:16px;">
@@ -160,9 +143,7 @@ require __DIR__ . '/includes/header.php';
                         <td style="padding:6px 8px; white-space:nowrap;"><?= htmlspecialchars($a['stabsfunktion_kuerzel'] ?? '–') ?></td>
                         <td style="padding:6px 8px; white-space:nowrap;<?= $a['prioritaet'] === 'hoch' ? ' color:#8b0000; font-weight:bold;' : '' ?>"><?= htmlspecialchars($a['prioritaet']) ?></td>
                         <td style="padding:6px 8px; white-space:nowrap;"><?= htmlspecialchars($a['status']) ?></td>
-                        <td style="padding:6px 0; white-space:nowrap;">
-                            <?= $a['frist'] ? htmlspecialchars(str_replace('T', ' ', substr($a['frist'], 0, 16))) : '–' ?>
-                        </td>
+                        <td style="padding:6px 0; white-space:nowrap;"><?= datumZeitHtml($a['frist']) ?></td>
                     </tr>
                 <?php endforeach; ?>
             </table>

@@ -141,7 +141,8 @@ function uebergabeExportiere(PDO $pdo, array $einsatzIds): array {
                     'status'       => $v['status'],
                     'zeitstempel'  => $v['zeitstempel'],
                     'kommentar'    => $v['kommentar'],
-                    'geaendert_von' => $personName($v['geaendert_von'] !== null ? (int) $v['geaendert_von'] : null),
+                    // Seit der Schema-Anpassung verweist geaendert_von auf benutzer (nicht mehr auf person)
+                    'geaendert_von' => $benutzerName($v['geaendert_von'] !== null ? (int) $v['geaendert_von'] : null),
                 ];
             }
             $aufgaben[] = [
@@ -192,6 +193,7 @@ function uebergabeExportiere(PDO $pdo, array $einsatzIds): array {
                 'einheit_bezeichnung' => $f['bezeichnung'],
                 'einheit_aktiv'      => (int) $f['aktiv'],
                 'gesamtmannschaft'   => $f['gesamtmannschaft'] !== null ? (int) $f['gesamtmannschaft'] : null,
+                'anzahl_fahrzeuge'   => (int) ($f['anzahl_fahrzeuge'] ?? 1),
                 'status'             => $f['status'],
                 'angerueckt_am'      => $f['angerueckt_am'],
                 'abgerueckt_am'      => $f['abgerueckt_am'],
@@ -430,7 +432,7 @@ function uebergabeImportiere(PDO $pdo, array $daten, array $aktionen, int $impor
         }
         $id = ueQuery($pdo, "SELECT id FROM stabsfunktion WHERE kuerzel = ?", [$kuerzel])[0]['id'] ?? null;
         if ($id === null) {
-            if (mb_strlen($kuerzel) > 4) {
+            if (mb_strlen($kuerzel) > 10) {
                 $bericht['warnungen'][] = "Sachgebiet „{$kuerzel}“ ist zu lang und wurde nicht angelegt (Aufgaben ohne Sachgebiet importiert).";
                 return $cache['sf'][$kuerzel] = null;
             }
@@ -633,7 +635,7 @@ function uebergabeImportiere(PDO $pdo, array $daten, array $aktionen, int $impor
                          VALUES (?, ?, ?, ?, ?)"
                     )->execute([
                         $neueAufgabeId, (string) $v['status'], ueNull($v['zeitstempel'] ?? null) ?? date('Y-m-d H:i:s'),
-                        ueNull($v['kommentar'] ?? null), $personId(ueNull($v['geaendert_von'] ?? null)),
+                        ueNull($v['kommentar'] ?? null), $benutzerId(ueNull($v['geaendert_von'] ?? null)),
                     ]);
                 }
             }
@@ -655,10 +657,11 @@ function uebergabeImportiere(PDO $pdo, array $daten, array $aktionen, int $impor
                     }
                 }
                 $pdo->prepare(
-                    "INSERT INTO einsatz_fahrzeug (einsatz_id, fahrzeug_einheit_id, gesamtmannschaft, status, angerueckt_am, abgerueckt_am)
-                     VALUES (?, ?, ?, ?, ?, ?)"
+                    "INSERT INTO einsatz_fahrzeug (einsatz_id, fahrzeug_einheit_id, gesamtmannschaft, anzahl_fahrzeuge, status, angerueckt_am, abgerueckt_am)
+                     VALUES (?, ?, ?, ?, ?, ?, ?)"
                 )->execute([
                     $neueEinsatzId, $fzId, ($f['gesamtmannschaft'] ?? null) !== null ? (int) $f['gesamtmannschaft'] : null,
+                    max(1, (int) ($f['anzahl_fahrzeuge'] ?? 1)),
                     $fzStatus, ueNull($f['angerueckt_am'] ?? null) ?? date('Y-m-d H:i:s'), ueNull($f['abgerueckt_am'] ?? null),
                 ]);
                 $neueZuweisungId = (int) $pdo->lastInsertId();

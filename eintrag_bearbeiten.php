@@ -37,11 +37,12 @@ if (!$hatZugriff) {
     exit;
 }
 
-$flags = $pdo->query("SELECT id, name FROM tagebuch_flag ORDER BY name")->fetchAll();
-
 $stmtF = $pdo->prepare("SELECT flag_id FROM tagebucheintrag_flag WHERE tagebucheintrag_id = ?");
 $stmtF->execute([$eintragId]);
 $zugewieseneFlagIds = array_map('intval', array_column($stmtF->fetchAll(), 'flag_id'));
+
+// Aktive Flags plus die bereits zugewiesenen (auch wenn inzwischen deaktiviert)
+$flags = ladeFlags($pdo, true, $zugewieseneFlagIds);
 
 $erfolg = '';
 
@@ -73,13 +74,13 @@ require __DIR__ . '/includes/header.php';
     <div style="background:#f9f9f9; border-radius:4px; padding:12px; margin-bottom:16px; font-size:14px;">
         <div class="sub"><strong>Einsatz:</strong> <?= htmlspecialchars($eintrag['einsatz_kuerzel']) ?> – <?= htmlspecialchars($eintrag['einsatz_name']) ?></div>
         <div class="sub">
-            <strong>Zeit:</strong> <?= htmlspecialchars(str_replace('T', ' ', substr($eintrag['zeitstempel'], 0, 16))) ?>
+            <strong>Zeit:</strong> <?= htmlspecialchars(formatDatumZeit($eintrag['zeitstempel'])) ?>
             · <strong>Von:</strong> <?= htmlspecialchars($eintrag['von']) ?>
             · <strong>An:</strong> <?= htmlspecialchars($eintrag['an']) ?>
             · <strong>Erfasst von:</strong> <?= htmlspecialchars($eintrag['benutzername'] ?? '–') ?>
         </div>
         <div class="sub" style="margin-top:8px;"><strong>Text:</strong></div>
-        <p style="margin:2px 0 0;"><?= nl2br(htmlspecialchars($eintrag['inhalt'])) ?></p>
+        <p style="margin:2px 0 0;"><?= tagebuchInhaltHtml($eintrag['inhalt']) ?></p>
         <p class="sub" style="margin:8px 0 0;">Zeit, Von, An, Text und Ersteller sind nachträglich nicht änderbar.</p>
     </div>
 
@@ -97,7 +98,7 @@ require __DIR__ . '/includes/header.php';
                     <label style="white-space:nowrap;">
                         <input type="checkbox" name="flag_ids[]" value="<?= $f['id'] ?>"
                             <?= in_array((int) $f['id'], $zugewieseneFlagIds, true) ? 'checked' : '' ?>>
-                        <?= htmlspecialchars($f['name']) ?>
+                        <?= htmlspecialchars($f['name']) ?><?= !$f['aktiv'] ? ' <span class="sub">(inaktiv)</span>' : '' ?>
                     </label>
                 <?php endforeach; ?>
             </div>

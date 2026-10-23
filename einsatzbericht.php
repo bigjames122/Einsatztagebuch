@@ -131,6 +131,10 @@ if (!empty($eintraege)) {
     @media print {
         .drucken-leiste { display: none; }
     }
+    /* Aufgaben-Einträge: Rahmen statt reiner Hintergrundfarbe, damit es auch ohne Hintergrunddruck erkennbar bleibt */
+    .etb-aufgabe { display: inline-block; background: #e6f1fb; color: #0c447c; border: 1px solid #85b7eb; border-radius: 3px; padding: 0 5px; font-weight: bold; white-space: nowrap; }
+    .etb-aufgabe.erledigt { background: #eaf3de; color: #27500a; border-color: #97c459; }
+    .etb-herkunft { color: #555; }
 </style>
 </head>
 <body>
@@ -152,7 +156,7 @@ if (!empty($eintraege)) {
         <td class="label">Einsatzort:</td>
         <td><?= htmlspecialchars($einsatz['ort'] ?? '–') ?></td>
         <td class="label">Beginn:</td>
-        <td><?= htmlspecialchars(str_replace('T', ' ', str_replace('-', '.', substr($einsatz['beginn'], 0, 10)) . substr($einsatz['beginn'], 10))) ?></td>
+        <td><?= htmlspecialchars(formatDatumZeit($einsatz['beginn'])) ?></td>
     </tr>
 </table>
 
@@ -172,15 +176,15 @@ if (!empty($eintraege)) {
             <?php $lfdNr++; ?>
             <tr>
                 <td><?= $lfdNr ?></td>
-                <td><?= htmlspecialchars(str_replace('-', '.', substr($e['zeitstempel'], 0, 10)) . ' ' . substr($e['zeitstempel'], 11, 5)) ?></td>
+                <td><?= datumZeitHtml($e['zeitstempel']) ?></td>
                 <td><?= htmlspecialchars($e['von']) ?></td>
                 <td><?= htmlspecialchars($e['an']) ?></td>
                 <td>
-                    <?= nl2br(htmlspecialchars($e['inhalt'])) ?>
+                    <?= tagebuchInhaltHtml($e['inhalt']) ?>
                     <?php if (!empty($aufgabenJeEintrag[$e['id']])): ?>
                         <?php foreach ($aufgabenJeEintrag[$e['id']] as $a): ?>
                             <div class="aufgabe-hinweis">
-                                Aufgabe (<?= htmlspecialchars(str_replace('-', '.', substr($a['erstellt_am'], 0, 10)) . ' ' . substr($a['erstellt_am'], 11, 5)) ?>,
+                                Aufgabe (<?= htmlspecialchars(formatDatumZeit($a['erstellt_am'])) ?>,
                                 <?= htmlspecialchars($a['stabsfunktion_kuerzel'] ?? '–') ?>,
                                 <span class="<?= $a['prioritaet'] === 'hoch' ? 'prio-hoch' : '' ?>"><?= htmlspecialchars($a['prioritaet']) ?></span>,
                                 <?= htmlspecialchars($a['status']) ?>): <?= htmlspecialchars($a['beschreibung']) ?>

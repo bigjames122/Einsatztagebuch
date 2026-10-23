@@ -1,6 +1,10 @@
 <?php
 // includes/auth.php
 require_once __DIR__ . '/../db.php';
+require_once __DIR__ . '/format.php';
+require_once __DIR__ . '/flags.php';
+require_once __DIR__ . '/aufgaben.php';
+require_once __DIR__ . '/fahrzeuge.php';
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -126,6 +130,60 @@ function setzeEinstellung(PDO $pdo, string $schluessel, string $wert, ?int $benu
 }
 
 /**
+ * Prüft, ob eine IP-Adresse in einer Liste vorkommt. Die Liste enthält einzelne
+ * Adressen (IPv4 oder IPv6) oder IPv4-Bereiche in CIDR-Schreibweise
+ * (z. B. 203.0.113.0/24), getrennt durch Komma, Leerzeichen oder Zeilenumbruch.
+ */
+function ipInListe(string $ip, string $liste): bool {
+    $ipBin = @inet_pton($ip);
+    if ($ipBin === false) {
+        return false;
+    }
+    foreach (preg_split('/[\s,;]+/', $liste, -1, PREG_SPLIT_NO_EMPTY) as $eintrag) {
+        if (strpos($eintrag, '/') === false) {
+            if (@inet_pton($eintrag) === $ipBin) {
+                return true;
+            }
+            continue;
+        }
+        [$netz, $maske] = explode('/', $eintrag, 2);
+        $netzLong = ip2long($netz);
+        $ipLong = ip2long($ip);
+        $maske = (int) $maske;
+        if ($netzLong === false || $ipLong === false || $maske < 0 || $maske > 32) {
+            continue;
+        }
+        $maskeBits = $maske === 0 ? 0 : (~0 << (32 - $maske)) & 0xFFFFFFFF;
+        if (($ipLong & $maskeBits) === ($netzLong & $maskeBits)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/**
+ * Darf der aktuelle Aufrufer Infoscreens ohne Anmeldung sehen?
+ * Maßgeblich ist ausschließlich REMOTE_ADDR (Header wie X-Forwarded-For sind fälschbar).
+ */
+function infoscreenOhneLoginErlaubt(PDO $pdo): bool {
+    $liste = holeEinstellung($pdo, 'infoscreen_freigabe_ips', '');
+    return $liste !== '' && ipInListe($_SERVER['REMOTE_ADDR'] ?? '', $liste);
+}
+
+/**
+ * Einsätze, die ein Infoscreen ohne Anmeldung zeigen darf: wie bei einem normalen
+ * Benutzer ohne Einzelzuweisung - keine gesperrten, keine archivierten Einsätze,
+ * und gar keine, wenn der Master-Schalter "alle_einsaetze_gesperrt" aktiv ist.
+ */
+function infoscreenEinsatzIdsOhneLogin(PDO $pdo): array {
+    if (holeEinstellung($pdo, 'alle_einsaetze_gesperrt', '0') === '1') {
+        return [];
+    }
+    $stmt = $pdo->query("SELECT id FROM einsatz WHERE gesperrt = 0 AND status <> 'archiviert'");
+    return array_map('intval', array_column($stmt->fetchAll(), 'id'));
+}
+
+/**
  * Liefert die IDs der Einsätze, auf die der aktuelle Benutzer Zugriff hat
  * (ohne Archiv), oder 'ALLE' als Sonderwert, wenn keine Einschränkung gilt.
  *
@@ -190,6 +248,30 @@ function isAdmin(): bool {
     return hatRolle('Admin');
 }
 
+/** Wer darf die Fahrzeugeigenschaften (Ausstattungsmerkmale) pflegen: Admin und Chef des Stabes. */
+function darfFahrzeugeigenschaftenVerwalten(): bool {
+    return isAdmin() || hatRolle('Chef des Stabes');
+}
+
+/** Wer darf die Sachgebiete (Stabsfunktionen) pflegen: ausschließlich Admin und Chef des Stabes. */
+function darfSachgebieteVerwalten(): bool {
+    return isAdmin() || hatRolle('Chef des Stabes');
+}
+
+/**
+ * Gibt es ein Sachgebiet "BAZ"? Nur dann stehen die BAZ-Funktionen (Infoscreen BAZ,
+ * Freigabe ohne Anmeldung) zur Verfügung - die Behördenversion hat dieses Sachgebiet nicht.
+ */
+function sachgebietBazVorhanden(PDO $pdo): bool {
+    static $vorhanden = null;
+    if ($vorhanden === null) {
+        $stmt = $pdo->prepare("SELECT 1 FROM stabsfunktion WHERE kuerzel = 'BAZ'");
+        $stmt->execute();
+        $vorhanden = (bool) $stmt->fetchColumn();
+    }
+    return $vorhanden;
+}
+
 /** Wer darf nachträglich aus einem bestehenden Tagebucheintrag eine Aufgabe erstellen. */
 function darfAufgabeNachtraeglichErstellen(): bool {
     return isAdmin() || hatRolle('Chef des Stabes');
@@ -219,28 +301,6 @@ function laufendeNummerTagebucheintrag(PDO $pdo, int $einsatzId, string $zeitste
     );
     $stmt->execute([$einsatzId, $eintragId]);
     return (int) $stmt->fetch()['n'];
-}
-
-/**
- * Text des automatischen Tagebucheintrags, wenn eine Aufgabe erledigt wird:
- *   <Text des Ursprungs-Tagebucheintrags, falls vorhanden>
- *   (Leerzeile)
- *   Aufgabe: <Beschreibung>
- *   Erledigt: <eigener Erledigt-Text, sonst "erledigt">
- */
-function erledigtEintragText(PDO $pdo, ?int $ursprungEintragId, string $aufgabeBeschreibung, ?string $erledigtText): string {
-    $zeilen = [];
-    if ($ursprungEintragId) {
-        $stmt = $pdo->prepare("SELECT inhalt FROM tagebucheintrag WHERE id = ?");
-        $stmt->execute([$ursprungEintragId]);
-        $ursprung = $stmt->fetchColumn();
-        if ($ursprung !== false && trim((string) $ursprung) !== '') {
-            $zeilen[] = trim((string) $ursprung) . "\n";
-        }
-    }
-    $zeilen[] = 'Aufgabe: ' . trim($aufgabeBeschreibung);
-    $zeilen[] = 'Erledigt: ' . (($erledigtText !== null && trim($erledigtText) !== '') ? trim($erledigtText) : 'erledigt');
-    return implode("\n", $zeilen);
 }
 
 /** Login + Admin-Rechte erzwingen, sonst 403. */

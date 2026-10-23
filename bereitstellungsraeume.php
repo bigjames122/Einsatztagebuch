@@ -86,7 +86,7 @@ if (!empty($raeumeListe)) {
     $raumIds = array_column($raeumeListe, 'id');
     $ph = implode(',', array_fill(0, count($raumIds), '?'));
     $stmtZ = $pdo->prepare(
-        "SELECT ef.id, ef.einsatz_id, ef.status, ef.angerueckt_am, ef.abgerueckt_am, ef.gesamtmannschaft, fe.kuerzel
+        "SELECT ef.*, fe.kuerzel
          FROM einsatz_fahrzeug ef
          JOIN fahrzeug_einheit fe ON fe.id = ef.fahrzeug_einheit_id
          WHERE ef.einsatz_id IN ($ph)
@@ -114,11 +114,6 @@ if (!empty($raeumeListe)) {
 }
 
 require __DIR__ . '/includes/header.php';
-
-function formatZeitBr($ts) {
-    if (!$ts) { return '–'; }
-    return str_replace('-', '.', substr($ts, 0, 10)) . ' ' . substr($ts, 11, 5);
-}
 ?>
 
 <h1 style="font-size:18px; margin-bottom:16px;">Bereitstellungsräume</h1>
@@ -189,7 +184,7 @@ function formatZeitBr($ts) {
             <?php foreach ($zuweisungen as $z): ?>
                 <?php $andereZiele = array_filter($zieleListe, function ($ei) use ($raum) { return (int) $ei['id'] !== (int) $raum['id']; }); ?>
                 <tr class="zuweisung-zeile <?= $zeilenzaehler++ % 2 === 0 ? 'row-even' : '' ?>" style="border-bottom:1px solid #f0f0f0;">
-                    <td style="padding:8px;"><?= htmlspecialchars($z['kuerzel']) ?></td>
+                    <td style="padding:8px;"><?= htmlspecialchars($z['kuerzel']) ?><?php $anz = anzahlFahrzeugeAusEingabe($z['anzahl_fahrzeuge'] ?? 1); ?><?= $anz > 1 ? ' <span class="sub">(' . fahrzeugeText($anz) . ')</span>' : '' ?></td>
                     <td style="padding:8px;"><?= $z['gesamtmannschaft'] !== null ? (int) $z['gesamtmannschaft'] : '–' ?></td>
                     <td style="padding:8px; font-size:12px;">
                         <?php
@@ -208,8 +203,8 @@ function formatZeitBr($ts) {
                         ?>
                     </td>
                     <td style="padding:8px;"><?= $z['status'] === 'angerueckt' ? 'eingetroffen' : 'eingerückt' ?></td>
-                    <td style="padding:8px; white-space:nowrap;"><?= htmlspecialchars(formatZeitBr($z['angerueckt_am'])) ?></td>
-                    <td style="padding:8px; white-space:nowrap;"><?= htmlspecialchars(formatZeitBr($z['abgerueckt_am'])) ?></td>
+                    <td style="padding:8px; white-space:nowrap;"><?= datumZeitHtml($z['angerueckt_am']) ?></td>
+                    <td style="padding:8px; white-space:nowrap;"><?= datumZeitHtml($z['abgerueckt_am']) ?></td>
                     <td style="padding:8px; white-space:nowrap;">
                         <form method="post" style="display:inline-block; margin-right:6px;">
                             <input type="hidden" name="aktion" value="status">

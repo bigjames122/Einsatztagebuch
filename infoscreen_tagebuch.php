@@ -89,6 +89,9 @@ if (!isset($eintraege)) {
     .von-an { white-space: nowrap; width:1%; }
     .einsatz { white-space: nowrap; width:1%; color: #b6b6b6; }
     .keine { padding: 40px; text-align: center; font-size: 24px; color: #888; }
+    .etb-aufgabe { display: inline-block; background: #0c447c; color: #e6f1fb; border-radius: 4px; padding: 0 8px; font-weight: bold; white-space: nowrap; }
+    .etb-aufgabe.erledigt { background: #27500a; color: #eaf3de; }
+    .etb-herkunft { color: #9a9a9a; }
 </style>
 </head>
 <body>
@@ -119,11 +122,11 @@ if (!isset($eintraege)) {
         <tbody>
             <?php foreach ($eintraege as $e): ?>
                 <tr>
-                    <td class="zeit"><?= htmlspecialchars(str_replace('-', '.', substr($e['zeitstempel'], 0, 10)) . ' ' . substr($e['zeitstempel'], 11, 5)) ?></td>
+                    <td class="zeit"><?= datumZeitHtml($e['zeitstempel']) ?></td>
                     <td class="von-an"><?= htmlspecialchars($e['von']) ?></td>
                     <td class="von-an"><?= htmlspecialchars($e['an']) ?></td>
-                    <td><?= nl2br(htmlspecialchars($e['inhalt'])) ?></td>
-                    <td class="einsatz"><?= htmlspecialchars($e['einsatz_kuerzel']) ?></td>
+                    <td><?= tagebuchInhaltHtml($e['inhalt']) ?></td>
+                    <td class="einsatz"<?= einsatzKuerzelAttribute($e['einsatz_kuerzel']) ?>><?= einsatzKuerzelHtml($e['einsatz_kuerzel']) ?></td>
                 </tr>
             <?php endforeach; ?>
         </tbody>
