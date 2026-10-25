@@ -112,6 +112,10 @@ a:visited {
     background: #eaf3de;
     color: #27500a;
 }
+.etb-aufgabe.abgebrochen {
+    background: #ececec;
+    color: #444;
+}
 .etb-herkunft {
     color: #6b6b6b;
 }

@@ -27,6 +27,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 "INSERT INTO einsatz (name, kuerzel, ort, beginn, status, breitengrad, laengengrad)
                  VALUES (?, ?, ?, ?, 'aktiv', ?, ?)"
             )->execute([$name, $kuerzel, $ort !== '' ? $ort : null, $beginn, $breitengrad, $laengengrad]);
+            // Neuer Einsatz ist ab jetzt im Tagebuch-Formular vorbelegt
+            $_SESSION['letzter_einsatz_id'] = (int) $pdo->lastInsertId();
             $erfolg = "Einsatz „{$name}“ wurde angelegt.";
         }
     }

@@ -106,6 +106,8 @@ Anlegen/Bearbeiten mit Leaflet-Karte: Adresssuche, Klick auf Karte oder Marker-V
 ### 6.4 Tagebuch (`tagebuch.php`, `eintrag_bearbeiten.php`, `tagebucheintraege.php`)
 `tagebuch.php` zeigt/erfasst Einträge zu einem konkreten Einsatz. Ein Pfeil in der ersten Spalte klappt (wie im Dashboard) die aus dem Eintrag erzeugten Aufgaben auf; aufgeklappte Einträge bleiben bei der automatischen Aktualisierung offen. Erfasst werden (Wann, Von, An, Text, Flags, optional direkte Aufgabengenerierung – nur für Admin und Chef des Stabes, serverseitig geprüft). `tagebucheintraege.php` ist die einsatzübergreifende Übersicht mit Sortierung, Spaltenfiltern und Flag-Filterung. Einträge selbst sind nach dem Erfassen inhaltlich nicht mehr änderbar – nur die Flags lassen sich über `eintrag_bearbeiten.php` nachträglich anpassen.
 
+**Von / An** (Einstellung `von_an_pflicht`, `vonAnFehler()` in `includes/auth.php`): Standard „mindestens eines“, wahlweise „beide Pflicht“ oder „keine Pflicht“. **Einsatz-Vorbelegung** am Dashboard: Formularwert nach Fehler > zuletzt verwendeter bzw. zuletzt angelegter Einsatz der Sitzung (`$_SESSION['letzter_einsatz_id']`, falls noch aktiv) > einziger aktiver Einsatz.
+
 ### 6.5 Aufgaben (`aufgaben.php`, `aufgabe_bearbeiten.php`, `aufgabe_aus_eintrag.php`)
 Aufgaben entstehen entweder direkt beim Anlegen eines Tagebucheintrags oder nachträglich aus einem bestehenden Eintrag – beides nur für Admin und Chef des Stabes (normale Benutzer sehen die Möglichkeit nicht; serverseitig geprüft). Jede Aufgabenerstellung und jede Erledigung erzeugt automatisch einen Tagebucheintrag (`Von: ETB`, `An:` zuständiges Sachgebiet), immer im selben Format (`aufgabeTagebuchText()` in `includes/aufgaben.php`):
 
@@ -119,9 +121,9 @@ Aufgabe #13 erledigt (Kommentar): „Aufgabentext“
 aus Tagebucheintrag #14 „Originaleintrag“
 ```
 
-#13 ist die Aufgaben-ID, #14 die laufende Nummer des Ursprungseintrags im Einsatz. Der Kommentar in Klammern erscheint nur, wenn beim Erledigen Text eingegeben wurde; beim Beenden eines Einsatzes lautet er „automatisch, Einsatz beendet“. Der Aufgabentext ist beim Anlegen optional und nicht vorausgefüllt; ohne ihn übernimmt die Aufgabe als Beschreibung den Text des Ursprungseintrags. Alle Wege (Tagebuch, Dashboard, „Aufgabe aus Eintrag“, Aufgabe erledigen, Einsatz beenden) nutzen `aufgabeAusEintragAnlegen()` bzw. `aufgabeErledigtDokumentieren()`.
+#13 ist die Aufgaben-ID, #14 die laufende Nummer des Ursprungseintrags im Einsatz. Jede Speicherung an einer Aufgabe wird so dokumentiert (`aufgabeVorgangDokumentieren()`); statt „erledigt“ steht je nach Vorgang „in Bearbeitung“, „abgebrochen“, „wieder offen“ bzw. „Notiz“, wenn sich der Status nicht ändert (`aufgabeVorgangWort()`). Erneut „erledigt“ ohne Text bei bereits erledigter Aufgabe erzeugt keinen Eintrag. Der Kommentar in Klammern erscheint nur, wenn Text eingegeben wurde; beim Beenden eines Einsatzes lautet er „automatisch, Einsatz beendet“. Der Aufgabentext ist beim Anlegen optional und nicht vorausgefüllt; ohne ihn übernimmt die Aufgabe als Beschreibung den Text des Ursprungseintrags. Alle Wege (Tagebuch, Dashboard, „Aufgabe aus Eintrag“, Aufgabe erledigen, Einsatz beenden) nutzen `aufgabeAusEintragAnlegen()` bzw. `aufgabeErledigtDokumentieren()`.
 
-Gespeichert wird reiner Text. Erst bei der Anzeige macht `tagebuchInhaltHtml()` (`includes/format.php`) daraus ein farbiges Etikett mit Symbol – blau 📋 für neue, grün ✔ für erledigte Aufgaben – und stellt die Zeile „aus Tagebucheintrag …“ grau dar. CSV-Exporte enthalten den reinen Text. Drei Ansichten: Mir zugewiesen / Offene / Alle, mit Sachgebiets-, Prioritäts- und Fristanzeige.
+Gespeichert wird reiner Text. Erst bei der Anzeige macht `tagebuchInhaltHtml()` (`includes/format.php`) daraus ein farbiges Etikett mit Symbol – blau 📋 für neue/in Bearbeitung/wieder offen, blau ✎ für Notizen, grün ✔ für erledigte, grau ✖ für abgebrochene Aufgaben – und stellt die Zeile „aus Tagebucheintrag …“ grau dar. CSV-Exporte enthalten den reinen Text. Drei Ansichten: Mir zugewiesen / Offene / Alle, mit Sachgebiets-, Prioritäts- und Fristanzeige.
 
 ### 6.6 Fahrzeuge & Einheiten (`fahrzeuge.php`, `fahrzeuge_verwalten.php`, `fahrzeug_eigenschaften.php`, `fahrzeug_bearbeiten.php`, `bereitstellungsraeume.php`, `einsatz_fahrzeug_bearbeiten.php`)
 Ausklappbares Menü mit drei Teilen:
@@ -170,7 +172,7 @@ Die pro Einsatz laufende Nummer eines Tagebucheintrags basiert **auf der Eingabe
 ### 7.3 Automatische Tagebuch-Dokumentation
 Folgende Aktionen erzeugen automatisch einen Tagebucheintrag mit `Von: ETB`:
 - Aufgabe erstellt ("Aufgabe #N: …")
-- Aufgabe erledigt ("Aufgabe #N erledigt (Kommentar): …")
+- Jeder Vorgang an einer Aufgabe ("Aufgabe #N erledigt|in Bearbeitung|abgebrochen|wieder offen|Notiz (Kommentar): …")
 - Einsatz beendet → offene Aufgaben automatisch erledigt ("Aufgabe #N erledigt (automatisch, Einsatz beendet): …")
 - Personal eingetroffen/eingerückt (Flag "Personal", `An: S1`)
 - Mannschaftsstand und Ausstattung ("ETB eintragen"-Button bei Fahrzeugen)

@@ -61,10 +61,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif (!in_array($neuerStatus, $erlaubteStatus, true)) {
         $fehler = 'Ungültiger Status.';
     } else {
-        // Wird die Aufgabe gerade erledigt: immer im Tagebuch dokumentieren,
-        // ein eingegebener Text erscheint dort als Kommentar in Klammern.
-        if ($neuerStatus === 'erledigt' && $aufgabe['status'] !== 'erledigt') {
-            aufgabeErledigtDokumentieren($pdo, $aufgabe, $kommentar, (int) $_SESSION['benutzer_id']);
+        // Jeder Vorgang an der Aufgabe wird im Tagebuch dokumentiert: Statuswechsel
+        // ("erledigt", "in Bearbeitung", ...) oder - bei gleichem Status - als "Notiz".
+        // Ein eingegebener Text erscheint dort als Kommentar in Klammern.
+        // Ausnahme: bereits erledigt, erneut "erledigt" ohne Text = nichts Neues.
+        $statusGeaendert = $neuerStatus !== $aufgabe['status'];
+        if ($statusGeaendert || $kommentar !== '') {
+            aufgabeVorgangDokumentieren(
+                $pdo, $aufgabe, aufgabeVorgangWort($aufgabe['status'], $neuerStatus),
+                $kommentar, (int) $_SESSION['benutzer_id']
+            );
         }
         if ($kommentar === '') {
             $kommentar = 'Als erledigt markiert.';
@@ -162,7 +168,7 @@ require __DIR__ . '/includes/header.php';
         <div style="margin-bottom:12px;">
             <label class="sub">Neuer Eintrag</label>
             <textarea name="kommentar" rows="3"
-                      placeholder="Pflichtfeld – außer bei Status „erledigt“. Beim Erledigen erscheint der Text im Tagebuch als Kommentar."
+                      placeholder="Pflichtfeld – außer bei Status „erledigt“. Jeder Eintrag erscheint im Tagebuch als Kommentar zur Aufgabe."
                       style="width:100%; padding:10px; border:1px solid #ccc; border-radius:4px; font-family:inherit;"><?= htmlspecialchars($_POST['kommentar'] ?? '') ?></textarea>
         </div>
 

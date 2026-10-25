@@ -130,6 +130,42 @@ function setzeEinstellung(PDO $pdo, string $schluessel, string $wert, ?int $benu
 }
 
 /**
+ * Pflicht für "Von" und "An" bei Tagebucheinträgen (Einstellung "von_an_pflicht"):
+ * 'eines' (Standard) = mindestens eines der beiden, 'beide' = beide, 'keine' = beide optional.
+ */
+const VON_AN_PFLICHT_OPTIONEN = [
+    'eines' => 'Mindestens eines von beiden (Von oder An)',
+    'beide' => 'Von und An sind Pflicht',
+    'keine' => 'Von und An sind optional',
+];
+
+function vonAnPflicht(PDO $pdo): string {
+    $wert = holeEinstellung($pdo, 'von_an_pflicht', 'eines');
+    return array_key_exists($wert, VON_AN_PFLICHT_OPTIONEN) ? $wert : 'eines';
+}
+
+/** Fehlermeldung, wenn Von/An die eingestellte Pflicht nicht erfüllen, sonst null. */
+function vonAnFehler(PDO $pdo, string $von, string $an): ?string {
+    $pflicht = vonAnPflicht($pdo);
+    if ($pflicht === 'beide' && ($von === '' || $an === '')) {
+        return 'Bitte „Von“ und „An“ angeben.';
+    }
+    if ($pflicht === 'eines' && $von === '' && $an === '') {
+        return 'Bitte mindestens „Von“ oder „An“ angeben.';
+    }
+    return null;
+}
+
+/** Beschriftungs-Zusatz für die Von/An-Felder im Formular, z. B. " (Von oder An)". */
+function vonAnHinweis(PDO $pdo): string {
+    switch (vonAnPflicht($pdo)) {
+        case 'beide': return '';
+        case 'keine': return ' (optional)';
+        default:      return ' (mind. Von oder An)';
+    }
+}
+
+/**
  * Prüft, ob eine IP-Adresse in einer Liste vorkommt. Die Liste enthält einzelne
  * Adressen (IPv4 oder IPv6) oder IPv4-Bereiche in CIDR-Schreibweise
  * (z. B. 203.0.113.0/24), getrennt durch Komma, Leerzeichen oder Zeilenumbruch.

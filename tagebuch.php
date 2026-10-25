@@ -50,8 +50,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $aufgabePrioritaet     = $_POST['aufgabe_prioritaet'] ?? 'normal';
     $aufgabeFrist          = ($_POST['aufgabe_frist'] ?? '') !== '' ? $_POST['aufgabe_frist'] : null;
 
-    if ($zeitstempel === '' || $von === '' || $an === '' || $inhalt === '') {
-        $fehler = 'Wann, Von, An und der Text sind erforderlich.';
+    if ($zeitstempel === '' || $inhalt === '') {
+        $fehler = 'Wann und der Text sind erforderlich.';
+    } elseif (($vonAnFehler = vonAnFehler($pdo, $von, $an)) !== null) {
+        $fehler = $vonAnFehler;
     } else {
         $pdo->prepare(
             "INSERT INTO tagebucheintrag (einsatz_id, zeitstempel, ersteller_id, von, an, inhalt)
@@ -72,6 +74,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             );
         }
 
+        $_SESSION['letzter_einsatz_id'] = $einsatzId;
         $erfolg = 'Eintrag wurde gespeichert.' . ($aufgabeGenerieren ? ' Aufgabe wurde angelegt.' : '');
     }
 }
@@ -230,14 +233,14 @@ require __DIR__ . '/includes/header.php';
 
         <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:12px;">
             <div style="flex:1; min-width:180px;">
-                <label class="sub">Von</label>
-                <input type="text" name="von" required
+                <label class="sub">Von<?= htmlspecialchars(vonAnHinweis($pdo)) ?></label>
+                <input type="text" name="von" <?= vonAnPflicht($pdo) === 'beide' ? 'required' : '' ?>
                        value="<?= htmlspecialchars($_POST['von'] ?? '') ?>"
                        style="width:100%; padding:10px; border:1px solid #ccc; border-radius:4px;">
             </div>
             <div style="flex:1; min-width:180px;">
-                <label class="sub">An</label>
-                <input type="text" name="an" required
+                <label class="sub">An<?= htmlspecialchars(vonAnHinweis($pdo)) ?></label>
+                <input type="text" name="an" <?= vonAnPflicht($pdo) === 'beide' ? 'required' : '' ?>
                        value="<?= htmlspecialchars($_POST['an'] ?? '') ?>"
                        style="width:100%; padding:10px; border:1px solid #ccc; border-radius:4px;">
             </div>

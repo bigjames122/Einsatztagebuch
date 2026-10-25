@@ -91,6 +91,7 @@ if (!isset($eintraege)) {
     .keine { padding: 40px; text-align: center; font-size: 24px; color: #888; }
     .etb-aufgabe { display: inline-block; background: #0c447c; color: #e6f1fb; border-radius: 4px; padding: 0 8px; font-weight: bold; white-space: nowrap; }
     .etb-aufgabe.erledigt { background: #27500a; color: #eaf3de; }
+    .etb-aufgabe.abgebrochen { background: #555; color: #eee; }
     .etb-herkunft { color: #9a9a9a; }
 </style>
 </head>

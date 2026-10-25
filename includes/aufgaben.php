@@ -7,9 +7,24 @@
 //   Anlegen mit Aufgabentext:   Aufgabe #13: „Aufgabentext“
 //                               aus Tagebucheintrag #14 „Originaleintrag“
 //   Anlegen ohne Aufgabentext:  Aufgabe #13 aus Tagebucheintrag #14: „Originaleintrag“
-//   Erledigt:                   Aufgabe #13 erledigt (Kommentar): „Aufgabentext“
+//   Statuswechsel/Notiz:        Aufgabe #13 erledigt (Kommentar): „Aufgabentext“
 //                               aus Tagebucheintrag #14 „Originaleintrag“
+//     statt "erledigt" je nach Vorgang: "in Bearbeitung", "abgebrochen", "wieder offen",
+//     bzw. "Notiz", wenn sich der Status nicht ändert (nur ein Kommentar wurde erfasst).
 //   (Kommentar in Klammern nur, wenn einer eingegeben wurde.)
+
+/** Wort für den Tagebuchtext je Aufgaben-Vorgang. */
+function aufgabeVorgangWort(string $alterStatus, string $neuerStatus): string {
+    if ($alterStatus === $neuerStatus) {
+        return 'Notiz';
+    }
+    switch ($neuerStatus) {
+        case 'erledigt':       return 'erledigt';
+        case 'in_bearbeitung': return 'in Bearbeitung';
+        case 'abgebrochen':    return 'abgebrochen';
+        default:               return 'wieder offen';
+    }
+}
 
 const AUFGABE_PRIORITAETEN = ['niedrig', 'normal', 'hoch', 'sofort'];
 
@@ -21,12 +36,13 @@ function inAnfuehrungszeichen(string $text): string {
 /**
  * Baut den Tagebuchtext zu einer Aufgabe.
  * $ursprung: ['nummer' => laufende Nr. im Einsatz, 'inhalt' => Text] oder null (Aufgabe ohne Ursprungseintrag).
- * $erledigtKommentar: null = Anlegen; sonst Erledigung ('' = ohne Kommentar).
+ * $kommentar: null = Anlegen; sonst Vorgang ('' = ohne Kommentar).
+ * $vorgang: Wort hinter der Aufgabennummer, z. B. "erledigt", "in Bearbeitung", "Notiz".
  */
-function aufgabeTagebuchText(int $aufgabeId, string $aufgabentext, ?array $ursprung, ?string $erledigtKommentar = null): string {
+function aufgabeTagebuchText(int $aufgabeId, string $aufgabentext, ?array $ursprung, ?string $kommentar = null, string $vorgang = 'erledigt'): string {
     $kopf = "Aufgabe #{$aufgabeId}";
-    if ($erledigtKommentar !== null) {
-        $kopf .= ' erledigt' . (trim($erledigtKommentar) !== '' ? ' (' . trim($erledigtKommentar) . ')' : '');
+    if ($kommentar !== null) {
+        $kopf .= ' ' . $vorgang . (trim($kommentar) !== '' ? ' (' . trim($kommentar) . ')' : '');
     }
     $aufgabentext = trim($aufgabentext);
 
@@ -121,13 +137,18 @@ function aufgabeAusEintragAnlegen(
 }
 
 /**
- * Dokumentiert die Erledigung einer Aufgabe im Tagebuch.
+ * Dokumentiert einen Vorgang an einer Aufgabe (Statuswechsel oder Notiz) im Tagebuch.
  * $aufgabe braucht: id, einsatz_id, beschreibung, ursprung_eintrag_id, stabsfunktion_kuerzel.
  */
-function aufgabeErledigtDokumentieren(PDO $pdo, array $aufgabe, string $kommentar, int $benutzerId): void {
+function aufgabeVorgangDokumentieren(PDO $pdo, array $aufgabe, string $vorgang, string $kommentar, int $benutzerId): void {
     $ursprung = aufgabeUrsprung($pdo, $aufgabe['ursprung_eintrag_id'] ? (int) $aufgabe['ursprung_eintrag_id'] : null);
     etbEintragSchreiben(
         $pdo, (int) $aufgabe['einsatz_id'], $benutzerId, (string) ($aufgabe['stabsfunktion_kuerzel'] ?? ''),
-        aufgabeTagebuchText((int) $aufgabe['id'], (string) $aufgabe['beschreibung'], $ursprung, $kommentar)
+        aufgabeTagebuchText((int) $aufgabe['id'], (string) $aufgabe['beschreibung'], $ursprung, $kommentar, $vorgang)
     );
+}
+
+/** Dokumentiert die Erledigung einer Aufgabe im Tagebuch (z. B. beim Beenden eines Einsatzes). */
+function aufgabeErledigtDokumentieren(PDO $pdo, array $aufgabe, string $kommentar, int $benutzerId): void {
+    aufgabeVorgangDokumentieren($pdo, $aufgabe, 'erledigt', $kommentar, $benutzerId);
 }

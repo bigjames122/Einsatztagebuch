@@ -68,19 +68,25 @@ function einsatzKuerzelHtml(?string $kuerzel): string {
 
 /**
  * Text eines Tagebucheintrags als HTML (bereits escaped, Zeilenumbrüche als <br>).
- * Automatische Aufgaben-Einträge ("Aufgabe #13 …", "Aufgabe #13 erledigt …") bekommen
- * ein farbiges Etikett mit Symbol, die Zeile "aus Tagebucheintrag #…" wird dezent dargestellt.
+ * Automatische Aufgaben-Einträge ("Aufgabe #13 …", "Aufgabe #13 erledigt …", "… in Bearbeitung",
+ * "… abgebrochen", "… wieder offen", "… Notiz") bekommen ein farbiges Etikett mit Symbol,
+ * die Zeile "aus Tagebucheintrag #…" wird dezent dargestellt.
  * Der gespeicherte Text bleibt unverändert reiner Text.
  * Bewusst KEINE Kürzung: Im Tagebuch muss immer der vollständige Eintrag sichtbar sein.
  */
 function tagebuchInhaltHtml(?string $inhalt): string {
     $text = (string) $inhalt;
-    if (!preg_match('/^Aufgabe #\d+( erledigt)?/u', $text, $m)) {
+    if (!preg_match('/^Aufgabe #\d+( erledigt| in Bearbeitung| abgebrochen| wieder offen| Notiz)?/u', $text, $m)) {
         return nl2br(htmlspecialchars($text));
     }
-    $erledigt = !empty($m[1]);
-    $html = '<span class="etb-aufgabe' . ($erledigt ? ' erledigt' : '') . '">'
-        . ($erledigt ? '✔' : '📋') . ' ' . htmlspecialchars($m[0]) . '</span>';
+    $vorgang = trim($m[1] ?? '');
+    [$klasse, $symbol] = match ($vorgang) {
+        'erledigt'    => [' erledigt', '✔'],
+        'abgebrochen' => [' abgebrochen', '✖'],
+        'Notiz'       => ['', '✎'],
+        default       => ['', '📋'],
+    };
+    $html = '<span class="etb-aufgabe' . $klasse . '">' . $symbol . ' ' . htmlspecialchars($m[0]) . '</span>';
     $zeilen = explode("\n", substr($text, strlen($m[0])));
     $html .= htmlspecialchars(array_shift($zeilen));
     foreach ($zeilen as $zeile) {

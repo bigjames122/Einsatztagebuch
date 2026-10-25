@@ -111,6 +111,7 @@ if (!isset($eintraege)) {
     /* Aufgaben-Einträge: Rahmen statt reiner Hintergrundfarbe, damit es auch ohne Hintergrunddruck erkennbar bleibt */
     .etb-aufgabe { display: inline-block; background: #e6f1fb; color: #0c447c; border: 1px solid #85b7eb; border-radius: 3px; padding: 0 5px; font-weight: bold; white-space: nowrap; }
     .etb-aufgabe.erledigt { background: #eaf3de; color: #27500a; border-color: #97c459; }
+    .etb-aufgabe.abgebrochen { background: #ececec; color: #444; border-color: #999; }
     .etb-herkunft { color: #555; }
 </style>
 </head>

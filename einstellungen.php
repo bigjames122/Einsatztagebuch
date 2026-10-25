@@ -12,6 +12,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['aktion'] ?? '') === 'alle_
 }
 
 $fehler = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['aktion'] ?? '') === 'von_an_pflicht') {
+    $neuerWert = $_POST['von_an_pflicht'] ?? '';
+    if (array_key_exists($neuerWert, VON_AN_PFLICHT_OPTIONEN)) {
+        setzeEinstellung($pdo, 'von_an_pflicht', $neuerWert, $_SESSION['benutzer_id']);
+        $erfolg = 'Einstellung „Von/An“ wurde gespeichert.';
+    }
+}
+$vonAnPflicht = vonAnPflicht($pdo);
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['aktion'] ?? '') === 'infoscreen_freigabe_ips') {
     $eintraege = preg_split('/[\s,;]+/', trim($_POST['infoscreen_freigabe_ips'] ?? ''), -1, PREG_SPLIT_NO_EMPTY);
     $ungueltig = [];
@@ -85,6 +94,26 @@ require __DIR__ . '/includes/header.php';
             von <?= htmlspecialchars($info['geaendert_von']) ?>.
         </p>
     <?php endif; ?>
+</div>
+
+<div class="card-full" style="max-width: 480px;">
+    <h2>Tagebucheintrag: Von / An</h2>
+    <p class="sub" style="margin-bottom:12px;">
+        Legt fest, ob beim Erfassen eines Tagebucheintrags „Von“ und „An“ ausgefüllt werden müssen.
+        Automatische Einträge des Programms (Von: ETB) sind davon nicht betroffen.
+    </p>
+    <form method="post">
+        <input type="hidden" name="aktion" value="von_an_pflicht">
+        <?php foreach (VON_AN_PFLICHT_OPTIONEN as $wert => $text): ?>
+            <label style="display:block; margin-bottom:6px;">
+                <input type="radio" name="von_an_pflicht" value="<?= $wert ?>" <?= $vonAnPflicht === $wert ? 'checked' : '' ?>>
+                <?= htmlspecialchars($text) ?><?= $wert === 'eines' ? ' <span class="sub">(Standard)</span>' : '' ?>
+            </label>
+        <?php endforeach; ?>
+        <button type="submit" style="display:block; margin-top:12px; padding:10px 16px; background:#b6242a; color:#fff; border:none; border-radius:4px; cursor:pointer;">
+            Speichern
+        </button>
+    </form>
 </div>
 
 <?php if ($fehler): ?>
