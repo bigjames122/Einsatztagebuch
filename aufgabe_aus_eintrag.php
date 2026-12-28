@@ -43,6 +43,13 @@ if (!$hatZugriff) {
     exit;
 }
 
+if (istVerschiebeVerweis($eintrag['inhalt'])) {
+    require __DIR__ . '/includes/header.php';
+    echo '<div class="card-full"><p class="error">Dieser Eintrag wurde in einen anderen Einsatz verschoben. Bitte die Aufgabe dort erstellen.</p></div>';
+    require __DIR__ . '/includes/footer.php';
+    exit;
+}
+
 $stabsfunktionen = $pdo->query("SELECT id, kuerzel, bezeichnung FROM stabsfunktion ORDER BY kuerzel")->fetchAll();
 
 $stmtVorhanden = $pdo->prepare(

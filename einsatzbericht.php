@@ -30,7 +30,7 @@ $stmtEintraege = $pdo->prepare(
     "SELECT te.id, te.zeitstempel, te.von, te.an, te.inhalt
      FROM tagebucheintrag te
      WHERE te.einsatz_id = ?
-     ORDER BY te.zeitstempel ASC, te.id ASC"
+     ORDER BY te.zeitstempel ASC, " . eintragPositionSql() . " ASC, te.id ASC"
 );
 $stmtEintraege->execute([$id]);
 $eintraege = $stmtEintraege->fetchAll();

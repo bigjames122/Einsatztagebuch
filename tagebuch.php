@@ -88,7 +88,7 @@ $eintraege = $pdo->prepare(
      LEFT JOIN tagebuch_flag tf ON tf.id = tef.flag_id
      WHERE te.einsatz_id = ?
      GROUP BY te.id
-     ORDER BY te.id DESC"
+     ORDER BY " . eintragPositionSql() . " DESC, te.zeitstempel DESC, te.id DESC"
 );
 $eintraege->execute([$einsatzId]);
 $eintraege = $eintraege->fetchAll();
@@ -98,10 +98,13 @@ $eintraege = $eintraege->fetchAll();
 // früherer taktischer Zeit eingetragener Eintrag nicht die Nummerierung der
 // bereits bestehenden Einträge. Die Tabelle selbst zeigt ebenfalls zuerst
 // den zuletzt eingegebenen Eintrag; nach Uhrzeit sortieren geht per Klick
-// auf die Spaltenüberschrift.
-$gesamtAnzahl = count($eintraege);
-foreach ($eintraege as $index => &$eintragRef) {
-    $eintragRef['laufende_nummer'] = $gesamtAnzahl - $index;
+// auf die Spaltenüberschrift. Aus einem anderen Einsatz verschobene Einträge
+// stehen dort, wo sie zeitlich hingehören, haben aber die nächste freie Nummer.
+$sortierteIds = array_map('intval', array_column($eintraege, 'id'));
+sort($sortierteIds);
+$nummerJeId = array_flip($sortierteIds);
+foreach ($eintraege as &$eintragRef) {
+    $eintragRef['laufende_nummer'] = $nummerJeId[(int) $eintragRef['id']] + 1;
 }
 unset($eintragRef);
 
@@ -156,8 +159,11 @@ function renderTagebuchZeilen($eintraege, $eintragIdsMitOffenerAufgabe, $aufgabe
                 <td style="padding:8px; white-space:nowrap;"><?= htmlspecialchars($e['benutzername'] ?? '–') ?></td>
                 <td style="padding:8px; white-space:nowrap;">
                     <a href="eintrag_bearbeiten.php?id=<?= $e['id'] ?>" class="icon-btn" title="Flags bearbeiten">✏️</a>
-                    <?php if (darfAufgabeNachtraeglichErstellen()): ?>
+                    <?php if (darfAufgabeNachtraeglichErstellen() && !istVerschiebeVerweis($e['inhalt'])): ?>
                         <a href="aufgabe_aus_eintrag.php?eintrag_id=<?= $e['id'] ?>" class="icon-btn" title="Aufgabe aus diesem Eintrag erstellen">➡️</a>
+                    <?php endif; ?>
+                    <?php if (verschiebenMoeglich(getDB(), $e)): ?>
+                        <a href="eintrag_verschieben.php?id=<?= $e['id'] ?>" class="icon-btn symbol-grau" title="Falscher Einsatz? In anderen Einsatz verschieben">↪️</a>
                     <?php endif; ?>
                 </td>
             </tr>

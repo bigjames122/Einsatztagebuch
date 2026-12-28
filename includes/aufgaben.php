@@ -73,7 +73,7 @@ function aufgabeUrsprung(PDO $pdo, ?int $ursprungEintragId): ?array {
     }
     return [
         'nummer' => laufendeNummerTagebucheintrag($pdo, (int) $e['einsatz_id'], (string) $e['zeitstempel'], (int) $e['id']),
-        'inhalt' => $e['inhalt'],
+        'inhalt' => eintragTextOhneKommentar($e['inhalt']),
     ];
 }
 
@@ -102,7 +102,7 @@ function aufgabeAusEintragAnlegen(
     int $benutzerId
 ): int {
     $aufgabentext = trim($aufgabentext);
-    $ursprungText = trim((string) $ursprung['inhalt']);
+    $ursprungText = eintragTextOhneKommentar($ursprung['inhalt']);
     if (!in_array($prioritaet, AUFGABE_PRIORITAETEN, true)) {
         $prioritaet = 'normal';
     }

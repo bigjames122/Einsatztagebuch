@@ -257,7 +257,7 @@ if (empty($_SESSION['zugriff_archiv']) && !darfAufgabeNachtraeglichErstellen()) 
 }
 
 if (!isset($letzteEintraege)) {
-    $sql .= " ORDER BY te.id DESC LIMIT 50";
+    $sql .= " ORDER BY " . eintragPositionSql() . " DESC, te.zeitstempel DESC, te.id DESC LIMIT 50";
     $stmt = $pdo->prepare($sql);
     $stmt->execute($params);
     $letzteEintraege = $stmt->fetchAll();
@@ -362,7 +362,12 @@ function renderLetzteEintraegeZeilen($letzteEintraege, $eintragIdsMitOffenerAufg
                 <td class="klickbare-zelle" data-href="eintrag_bearbeiten.php?id=<?= $le['id'] ?>" style="padding:8px; white-space:nowrap; cursor:pointer;"<?= einsatzKuerzelAttribute($le['einsatz_kuerzel']) ?>><?= einsatzKuerzelHtml($le['einsatz_kuerzel']) ?></td>
                 <?php if (darfAufgabeNachtraeglichErstellen()): ?>
                     <td style="padding:8px; white-space:nowrap;">
+                        <?php if (!istVerschiebeVerweis($le['inhalt'])): ?>
                         <a href="aufgabe_aus_eintrag.php?eintrag_id=<?= $le['id'] ?>" class="icon-btn" title="Aufgabe aus diesem Eintrag erstellen">➡️</a>
+                        <?php endif; ?>
+                        <?php if (verschiebenMoeglich(getDB(), $le)): ?>
+                            <a href="eintrag_verschieben.php?id=<?= $le['id'] ?>" class="icon-btn symbol-grau" title="Falscher Einsatz? In anderen Einsatz verschieben">↪️</a>
+                        <?php endif; ?>
                     </td>
                 <?php endif; ?>
             </tr>

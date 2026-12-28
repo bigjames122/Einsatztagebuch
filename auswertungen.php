@@ -30,7 +30,7 @@ if ($einsatzIds !== 'ALLE') {
 }
 
 if (!isset($eintraege)) {
-    $sql .= " GROUP BY te.id ORDER BY te.zeitstempel DESC, te.id DESC";
+    $sql .= " GROUP BY te.id ORDER BY te.zeitstempel DESC, " . eintragPositionSql() . " DESC, te.id DESC";
     $stmt = $pdo->prepare($sql);
     $stmt->execute($params);
     $eintraege = $stmt->fetchAll();

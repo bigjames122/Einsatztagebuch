@@ -28,7 +28,7 @@ if ($einsatzIds !== 'ALLE') {
 // Kein Status-Filter mehr - siehe tagebucheintraege.php
 
 if (!isset($eintraege)) {
-    $sql .= " ORDER BY te.zeitstempel DESC, te.id DESC";
+    $sql .= " ORDER BY te.zeitstempel DESC, " . eintragPositionSql() . " DESC, te.id DESC";
     if ($anzahl !== 'alle') {
         $sql .= " LIMIT " . (int) $anzahl;
     }
