@@ -45,8 +45,9 @@ $zugewieseneFlagIds = array_map('intval', array_column($stmtF->fetchAll(), 'flag
 $flags = ladeFlags($pdo, true, $zugewieseneFlagIds);
 
 $erfolg = '';
+$istVerweis = istVerschiebeVerweis($eintrag['inhalt']);
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$istVerweis) {
     // Bewusst: hier wird NUR die Flag-Zuordnung verändert.
     // zeitstempel, von, an, inhalt und ersteller_id von tagebucheintrag
     // werden nirgends in diesem Formular angefasst.
@@ -88,6 +89,7 @@ require __DIR__ . '/includes/header.php';
         <p style="color:#1fa855;"><?= htmlspecialchars($erfolg) ?></p>
     <?php endif; ?>
 
+    <?php if (!$istVerweis): ?>
     <form method="post">
         <input type="hidden" name="id" value="<?= $eintragId ?>">
 
@@ -108,6 +110,11 @@ require __DIR__ . '/includes/header.php';
             Speichern
         </button>
     </form>
+    <?php endif; ?>
+
+    <?php if (verschiebenMoeglich($pdo, $eintrag)): ?>
+        <p style="margin:16px 0 0;"><a href="eintrag_verschieben.php?id=<?= $eintragId ?>"><span class="symbol-grau" style="display:inline-block;">↪️</span> Falscher Einsatz? Eintrag verschieben</a></p>
+    <?php endif; ?>
 </div>
 
 <?php require __DIR__ . '/includes/footer.php'; ?>

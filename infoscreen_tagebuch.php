@@ -20,7 +20,7 @@ if ($einsatzIds !== 'ALLE') {
     }
 }
 if (!isset($eintraege)) {
-    $sql .= " ORDER BY te.id DESC LIMIT 40";
+    $sql .= " ORDER BY " . eintragPositionSql() . " DESC, te.zeitstempel DESC, te.id DESC LIMIT 40";
     $stmt = $pdo->prepare($sql);
     $stmt->execute($params);
     $eintraege = $stmt->fetchAll();

@@ -343,6 +343,10 @@ th.sortierbar:hover {
 .icon-btn + .icon-btn {
     margin-left: 6px;
 }
+/* Emoji grau statt farbig, z. B. ↪️ Verschieben (sonst leicht mit ➡️ zu verwechseln) */
+.symbol-grau {
+    filter: grayscale(1);
+}
 
 /* Responsive: Tablet */
 @media (max-width: 900px) {

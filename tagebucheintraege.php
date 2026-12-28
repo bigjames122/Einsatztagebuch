@@ -27,7 +27,7 @@ if ($einsatzIds !== 'ALLE') {
 }
 
 if (!isset($eintraege)) {
-    $sql .= " ORDER BY te.id DESC";
+    $sql .= " ORDER BY " . eintragPositionSql() . " DESC, te.zeitstempel DESC, te.id DESC";
     if ($anzahl !== 'alle') {
         $sql .= " LIMIT " . (int) $anzahl;
     }
@@ -155,7 +155,12 @@ function renderAuswertungTagebuchZeilen($eintraege, $eintragIdsMitOffenerAufgabe
                 <td class="klickbare-zelle" data-href="eintrag_bearbeiten.php?id=<?= $e['id'] ?>" style="padding:8px; white-space:nowrap; cursor:pointer;"<?= einsatzKuerzelAttribute($e['einsatz_kuerzel']) ?>><?= einsatzKuerzelHtml($e['einsatz_kuerzel']) ?></td>
                 <?php if (darfAufgabeNachtraeglichErstellen()): ?>
                     <td style="padding:8px; white-space:nowrap;">
+                        <?php if (!istVerschiebeVerweis($e['inhalt'])): ?>
                         <a href="aufgabe_aus_eintrag.php?eintrag_id=<?= $e['id'] ?>" class="icon-btn" title="Aufgabe aus diesem Eintrag erstellen">➡️</a>
+                        <?php endif; ?>
+                        <?php if (verschiebenMoeglich(getDB(), $e)): ?>
+                            <a href="eintrag_verschieben.php?id=<?= $e['id'] ?>" class="icon-btn symbol-grau" title="Falscher Einsatz? In anderen Einsatz verschieben">↪️</a>
+                        <?php endif; ?>
                     </td>
                 <?php endif; ?>
             </tr>

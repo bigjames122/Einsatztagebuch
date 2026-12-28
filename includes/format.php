@@ -66,18 +66,25 @@ function einsatzKuerzelHtml(?string $kuerzel): string {
     return htmlspecialchars($kuerzel);
 }
 
+/** Beginn der Kommentarzeile, die eintragVerschieben() an einen verschobenen Eintrag anhängt (Regex). */
+const VERSCHIEBE_KOMMENTAR_MUSTER = 'Verschoben am \d{2}\.\d{2}\.\d{4} \d{2}:\d{2} durch ';
+
 /**
  * Text eines Tagebucheintrags als HTML (bereits escaped, Zeilenumbrüche als <br>).
  * Automatische Aufgaben-Einträge ("Aufgabe #13 …", "Aufgabe #13 erledigt …", "… in Bearbeitung",
  * "… abgebrochen", "… wieder offen", "… Notiz") bekommen ein farbiges Etikett mit Symbol,
- * die Zeile "aus Tagebucheintrag #…" wird dezent dargestellt.
+ * die Zeile "aus Tagebucheintrag #…" und Verschiebe-Kommentare werden dezent dargestellt.
  * Der gespeicherte Text bleibt unverändert reiner Text.
  * Bewusst KEINE Kürzung: Im Tagebuch muss immer der vollständige Eintrag sichtbar sein.
  */
 function tagebuchInhaltHtml(?string $inhalt): string {
     $text = (string) $inhalt;
     if (!preg_match('/^Aufgabe #\d+( erledigt| in Bearbeitung| abgebrochen| wieder offen| Notiz)?/u', $text, $m)) {
-        return nl2br(htmlspecialchars($text));
+        return preg_replace(
+            '/^(?:' . VERSCHIEBE_KOMMENTAR_MUSTER . '|Eintrag verschoben am \d{2}\.).*$/mu',
+            '<span class="etb-herkunft">$0</span>',
+            nl2br(htmlspecialchars($text))
+        );
     }
     $vorgang = trim($m[1] ?? '');
     [$klasse, $symbol] = match ($vorgang) {
